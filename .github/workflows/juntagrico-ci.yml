@@ -1,0 +1,81 @@
+name: juntagrico-ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main, 'releases/**' ]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Ruff lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Ruff check
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: check --preview
+
+  check-dependencies:
+    name: Dependency Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          pip install --upgrade -r requirements.txt
+          pip install --no-deps -e .
+      - name: Run deptry
+        run: deptry . --github-output
+
+  tests:
+    name: Tests (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      JUNTAGRICO_MFA_DATABASE: test.db
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        # juntagrico comes from the branch with the hooks until juntagrico 2.2 is released, see requirements.txt
+        run: |
+          pip install --upgrade -r requirements.txt
+          pip install --no-deps -e .
+      - name: Migrations are complete
+        run: python manage.py makemigrations --check --dry-run juntagrico_mfa
+      - name: Run tests
+        run: |
+          echo "::remove-matcher owner=python::"
+          coverage run manage.py test juntagrico_mfa
+      - name: Coverage
+        if: ${{ matrix.python-version == '3.11' }}
+        run: |
+          coverage report
+          coverage lcov -o coverage.lcov
+      - uses: qltysh/qlty-action/coverage@v2
+        if: ${{ matrix.python-version == '3.11' }}
+        continue-on-error: true
+        with:
+          oidc: true
+          files: coverage.lcov

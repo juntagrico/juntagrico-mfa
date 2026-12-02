@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=61.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juntagrico-mfa"
+description = "Two-factor authentication for juntagrico: passkeys, authenticator apps and backup codes."
+authors = [
+    {name = "juntagrico", email = "python@juntagrico.org"},
+]
+readme = "README.md"
+license = "LGPL-3.0-only"
+requires-python = ">=3.11"
+dependencies = [
+    "juntagrico>=2.2.0",
+    "Django>=5.2,<6",
+    "django-otp>=1.7,<2",
+    "django-otp-webauthn~=0.10.3",
+    "segno>=1.6,<2",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Other Audience",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+    "Topic :: Security",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+axes = ["django-axes>=8"]
+
+[project.urls]
+Homepage = "https://www.juntagrico.org"
+Issues = "https://github.com/juntagrico/juntagrico-mfa/issues"
+Source = "https://github.com/juntagrico/juntagrico-mfa"
+
+[tool.setuptools.packages.find]
+include = ["juntagrico_mfa", "juntagrico_mfa.*"]
+
+[tool.setuptools.package-data]
+juntagrico_mfa = ["templates/**/*", "locale/**/*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "juntagrico_mfa.__version__"}
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.coverage.run]
+include = ["juntagrico_mfa/*"]
+omit = ["juntagrico_mfa/migrations/*"]
+
+[tool.deptry]
+known_first_party = ["juntagrico_mfa"]
+extend_exclude = ["testsettings.py", "testurls.py", "manage.py"]
+
+[tool.deptry.per_rule_ignores]
+# cryptography and cbor2 are dependencies of django-otp-webauthn, only used by the tests
+DEP003 = ["cbor2", "cryptography"]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.13.1",
+    "deptry>=0.23",
+    "django-axes>=8",
+    "pre-commit>=4.5.1",
+    "ruff>=0.14.11",
+]

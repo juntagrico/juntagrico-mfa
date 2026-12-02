@@ -1,0 +1,10 @@
+{% extends "registration/login.html" %}
+{% load juntagrico_mfa %}
+{% block username_autocomplete %}{% passkey_enabled as b_passkey %}{% if b_passkey %}username webauthn{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block login_options %}
+    {{ block.super }}
+    {% passkey_enabled as b_passkey %}
+    {% if b_passkey %}
+        {% include "juntagrico_mfa/passkey_login.html" with offset=True username_field=True %}
+    {% endif %}
+{% endblock %}

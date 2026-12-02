@@ -1,0 +1,30 @@
+from django import template
+
+from juntagrico_mfa import conf, methods
+from juntagrico_mfa.views import is_impersonating
+
+register = template.Library()
+
+
+@register.simple_tag
+def passkey_enabled():
+    return methods.enabled(methods.PASSKEY)
+
+
+@register.simple_tag
+def mfa_enabled():
+    return methods.any_enabled()
+
+
+@register.simple_tag(takes_context=True)
+def show_mfa_invitation(context):
+    request = context.get('request')
+    if request is None or not request.user.is_authenticated:
+        return False
+    return (
+        methods.any_enabled()
+        and conf.get('invitation')
+        and not request.session.get('juntagrico_mfa_invitation_dismissed')
+        and not is_impersonating(request)
+        and not methods.has_method(request.user)
+    )

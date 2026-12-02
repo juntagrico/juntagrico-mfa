@@ -1,0 +1,15 @@
+{% extends "juntagrico/menu/user.html" %}
+{% load i18n %}
+{% load juntagrico.common %}
+{% load juntagrico_mfa %}
+{% block extend %}
+    {{ block.super }}
+    {% mfa_enabled as b_mfa %}
+    {% if b_mfa %}
+        <li class="nav-item">
+            <a class="nav-link {{ request|activemenu:"mfa" }}" href="{% url 'mfa' %}">
+                {% trans "Anmeldung & Sicherheit" %}
+            </a>
+        </li>
+    {% endif %}
+{% endblock %}

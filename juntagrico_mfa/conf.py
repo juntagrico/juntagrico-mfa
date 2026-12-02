@@ -1,0 +1,33 @@
+"""
+Settings of juntagrico-mfa, in the setting JUNTAGRICO_MFA (a dict). See the README.
+"""
+from django.conf import settings
+
+DEFAULTS = {
+    # methods the members can use
+    'totp': True,  # authenticator app (time based one time passwords)
+    'passkey': True,
+    'backup_codes': True,
+    # a passkey replaces the password: accounts with a passkey can not log in with their password.
+    # Set to False e.g. on staging, to test with passwords
+    'passkey_replaces_password': True,
+    # invite members without a method on the start page
+    'invitation': True,
+    # members that must set up a method. Any of these conditions:
+    'required_for': {
+        'superusers': False,
+        'staff': False,
+        'permissions': False,  # members with any permission, directly or by a group
+        'groups': [],  # names of groups
+    },
+    'backup_code_count': 10,
+    # name of the account in authenticator apps, default: the organisation name of juntagrico
+    'totp_issuer': None,
+}
+
+
+def get(key):
+    value = getattr(settings, 'JUNTAGRICO_MFA', {}).get(key, DEFAULTS[key])
+    if key == 'required_for':
+        return {**DEFAULTS['required_for'], **value}
+    return value

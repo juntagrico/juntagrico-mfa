@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}
+    <h3>{% trans "Backup-Codes" %}</h3>
+{% endblock %}
+{% block content %}
+    <div class="row mb-4">
+        <div class="col-md-9">
+            {% if pending %}
+                <div class="alert alert-warning">
+                    {% blocktrans trimmed %}
+                        Speichere diese Codes an einem sicheren Ort, z.B. in deinem Passwortmanager, oder drucke sie aus.
+                        Sie werden nur jetzt angezeigt. Jeder Code funktioniert nur einmal.
+                    {% endblocktrans %}
+                    {% if remaining is not None %}
+                        <strong>{% trans "Deine bisherigen Backup-Codes werden ungültig." %}</strong>
+                    {% endif %}
+                </div>
+                <ul class="list-unstyled mfa-codes" style="columns: 2; font-family: monospace; font-size: 1.2em;">
+                    {% for code in pending %}
+                        <li>{{ code }}</li>
+                    {% endfor %}
+                </ul>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="confirm">
+                    <div class="form-check mb-3">
+                        {{ form.saved }}
+                        <label class="form-check-label" for="{{ form.saved.id_for_label }}">{{ form.saved.label }}</label>
+                        {% for error in form.saved.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-success">{% trans "Backup-Codes aktivieren" %}</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">{% trans "Drucken" %}</button>
+                </form>
+                <form method="post" class="mt-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel">
+                    <button type="submit" class="btn btn-link p-0">{% trans "Abbrechen" %}</button>
+                </form>
+            {% else %}
+                <p>
+                    {% blocktrans trimmed %}
+                        Mit einem Backup-Code meldest du dich an, wenn du deine anderen Methoden nicht verwenden kannst.
+                    {% endblocktrans %}
+                    {% if remaining is not None %}
+                        {% blocktrans trimmed %}
+                            Neue Codes ersetzen deine bisherigen.
+                        {% endblocktrans %}
+                    {% endif %}
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="generate">
+                    <button type="submit" class="btn btn-primary">{% trans "Backup-Codes erzeugen" %}</button>
+                    <a href="{% url 'mfa' %}" class="btn btn-link">{% trans "Zurück" %}</a>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

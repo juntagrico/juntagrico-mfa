@@ -1,0 +1,73 @@
+import hashlib
+import secrets
+
+from django.db import models, transaction
+from django.utils.translation import gettext_lazy as _
+from django_otp.models import Device, ThrottlingMixin, TimestampMixin
+
+# without similar looking characters: 0/o, 1/i/l
+CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+CODE_LENGTH = 10
+
+
+def generate_code():
+    code = ''.join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+    return f'{code[:5]}-{code[5:]}'
+
+
+def normalize_code(code):
+    return ''.join(code.split()).replace('-', '').lower()
+
+
+class BackupCodeDevice(TimestampMixin, ThrottlingMixin, Device):
+    """
+    Single use codes to log in, if the other methods are not available.
+    Only hashes of the codes are stored: the codes are shown once, when they are generated.
+    With 10 random characters (about 49 bits), a salted SHA-256 is enough, a slow hash is not needed.
+    """
+    salt = models.CharField(max_length=32, default='')
+
+    class Meta(Device.Meta):
+        verbose_name = _('Backup-Codes')
+        verbose_name_plural = _('Backup-Codes')
+
+    def hash(self, code):
+        return hashlib.sha256(f'{self.salt}{normalize_code(code)}'.encode()).hexdigest()
+
+    def set_codes(self, codes):
+        """Replaces the codes by the given ones. The device must be saved."""
+        with transaction.atomic():
+            self.salt = secrets.token_hex(16)
+            self.confirmed = True
+            self.throttle_reset(commit=False)
+            self.save()
+            self.codes.all().delete()
+            BackupCode.objects.bulk_create([BackupCode(device=self, code_hash=self.hash(code)) for code in codes])
+
+    @property
+    def remaining(self):
+        return self.codes.count()
+
+    def verify_token(self, token):
+        verify_allowed, _ = self.verify_is_allowed()
+        if not verify_allowed:
+            return False
+        deleted, _ = self.codes.filter(code_hash=self.hash(token)).delete()
+        if deleted:
+            self.throttle_reset()
+            self.set_last_used_timestamp(commit=True)
+            return True
+        self.throttle_increment()
+        return False
+
+    def get_throttle_factor(self):
+        return 1
+
+
+class BackupCode(models.Model):
+    device = models.ForeignKey(BackupCodeDevice, on_delete=models.CASCADE, related_name='codes')
+    code_hash = models.CharField(max_length=64, db_index=True)
+
+    class Meta:
+        verbose_name = _('Backup-Code')
+        verbose_name_plural = _('Backup-Codes')

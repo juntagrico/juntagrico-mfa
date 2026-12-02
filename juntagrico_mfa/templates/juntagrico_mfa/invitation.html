@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="alert alert-info mfa-invitation">
+    {% blocktrans trimmed %}
+        Schütze dein Konto mit einer Zwei-Faktor-Anmeldung, z.B. mit einem Passkey.
+    {% endblocktrans %}
+    <a href="{% url 'mfa' %}" class="alert-link">{% trans "Jetzt einrichten" %}</a>
+    <form method="post" action="{% url 'mfa-invitation-dismiss' %}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn btn-link btn-sm alert-link p-0 ml-2">{% trans "Später" %}</button>
+    </form>
+</div>

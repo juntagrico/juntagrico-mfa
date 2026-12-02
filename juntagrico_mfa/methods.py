@@ -1,0 +1,83 @@
+"""
+Which methods a member has set up, and what follows from that for the login.
+"""
+from django_otp.plugins.otp_totp.models import TOTPDevice
+from django_otp_webauthn.models import WebAuthnCredential
+
+from juntagrico_mfa import conf
+from juntagrico_mfa.models import BackupCodeDevice
+
+TOTP = 'totp'
+PASSKEY = 'passkey'
+BACKUP_CODES = 'backup_codes'
+
+
+def enabled(method):
+    return bool(conf.get(method))
+
+
+def any_enabled():
+    return enabled(TOTP) or enabled(PASSKEY)
+
+
+def totp_devices(user):
+    return TOTPDevice.objects.devices_for_user(user, confirmed=True)
+
+
+def passkeys(user):
+    return WebAuthnCredential.objects.filter(user=user, confirmed=True)
+
+
+def backup_code_device(user):
+    return BackupCodeDevice.objects.devices_for_user(user, confirmed=True).first()
+
+
+def has_totp(user):
+    return enabled(TOTP) and user.is_authenticated and totp_devices(user).exists()
+
+
+def has_passkey(user):
+    return enabled(PASSKEY) and user.is_authenticated and passkeys(user).exists()
+
+
+def has_backup_codes(user):
+    if not (enabled(BACKUP_CODES) and user.is_authenticated):
+        return False
+    device = backup_code_device(user)
+    return device is not None and device.remaining > 0
+
+
+def has_method(user):
+    """A method to log in with. Backup codes alone don't count, they are the fallback of the other methods."""
+    return has_totp(user) or has_passkey(user)
+
+
+def password_replaced(user):
+    """Accounts with a passkey can not log in with only their password"""
+    return conf.get('passkey_replaces_password') and has_passkey(user)
+
+
+def requires_verification(user):
+    """After the login with the password, the account must verify with a second factor"""
+    return has_totp(user) or has_backup_codes(user) or password_replaced(user)
+
+
+def is_required(user):
+    """The member must set up a method"""
+    if not any_enabled() or not user.is_authenticated:
+        return False
+    required_for = conf.get('required_for')
+    if required_for['superusers'] and user.is_superuser:
+        return True
+    if required_for['staff'] and user.is_staff:
+        return True
+    if required_for['permissions'] and user.get_all_permissions():
+        return True
+    groups = required_for['groups']
+    return bool(groups) and user.groups.filter(name__in=groups).exists()
+
+
+def remove_backup_codes_without_method(user):
+    """Backup codes are the fallback of the other methods: remove them with the last method"""
+    if not has_method(user):
+        BackupCodeDevice.objects.filter(user=user).delete()

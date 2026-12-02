@@ -1,0 +1,45 @@
+{% extends "no_menu_base.html" %}
+{% load i18n %}
+{% block allcontent %}
+    <div class="offset-md-2 col-md-8 mfa-verify">
+        <h4 class="mb-3">{% trans "Zwei-Faktor-Anmeldung" %}</h4>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% if has_totp or has_backup_codes %}
+                <p>
+                    {% if has_totp and has_backup_codes %}
+                        {% trans "Gib den Code aus deiner Authenticator-App oder einen Backup-Code ein." %}
+                    {% elif has_totp %}
+                        {% trans "Gib den Code aus deiner Authenticator-App ein." %}
+                    {% else %}
+                        {% trans "Gib einen deiner Backup-Codes ein." %}
+                    {% endif %}
+                </p>
+                <div class="form-group row">
+                    <label class="control-label col-md-3" for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
+                    <div class="controls col-md-6">
+                        {{ form.code }}
+                        {% for error in form.code.errors %}
+                            <div class="text-danger mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="offset-md-3 col-md-6">
+                        <button type="submit" class="btn btn-success">{% trans "Bestätigen" %}</button>
+                    </div>
+                </div>
+            {% endif %}
+        </form>
+        {% if has_passkey %}
+            <p>{% trans "Oder bestätige mit deinem Passkey:" %}</p>
+            {% trans "Mit Passkey bestätigen" as l_passkey %}
+            {% include "juntagrico_mfa/passkey_login.html" with offset=False label=l_passkey %}
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link p-0">{% trans "Abbrechen und abmelden" %}</button>
+        </form>
+    </div>
+{% endblock %}

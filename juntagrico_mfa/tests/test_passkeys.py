@@ -1,0 +1,301 @@
+import json
+from unittest.mock import patch
+
+from cryptography.hazmat.primitives.asymmetric import ec
+from django.contrib.auth.models import User
+from django.core import mail
+from django.core.exceptions import PermissionDenied
+from django.test import RequestFactory, override_settings
+from django.urls import reverse
+from django_otp_webauthn.models import WebAuthnCredential
+from juntagrico.entity.member import Member
+
+from juntagrico_mfa.backends import PasskeyBackend
+from juntagrico_mfa.helpers import PasskeyHelper
+
+from . import PASSWORD, MfaTestCase, SoftAuthenticator, b64encode
+
+
+class PasskeyLoginTests(MfaTestCase):
+    def test_login_page(self):
+        response = self.client.get(reverse('login'))
+        self.assertContains(response, 'id="passkey-verification-placeholder"')
+        self.assertContains(response, 'id="passkey-verification-button"')
+        self.assertContains(response, 'otp_webauthn_auth.js')
+        # the passkeys are offered in the email field
+        self.assertContains(response, 'autocomplete="username webauthn"')
+        self.assertContains(response, '"autocompleteLoginFieldSelector": "input[name=\'username\']"')
+
+    def test_begin_authentication(self):
+        response = self.client.post(reverse('otp_webauthn:credential-authentication-begin'))
+        self.assertEqual(response.status_code, 200)
+        options = response.json()
+        self.assertEqual(options['rpId'], 'localhost')
+        self.assertTrue(options['challenge'])
+        # discoverable passkeys: no list of accounts for anonymous visitors
+        self.assertEqual(options.get('allowCredentials', []), [])
+
+    def test_login(self):
+        passkey = self.create_passkey(self.member)
+        response = self.passkey_login(passkey, next_url='/my/profile')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['redirect_url'], '/my/profile')
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        # a passkey counts as two factors
+        self.assertTrue(self.is_verified())
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        # no redirect to other sites
+        response = self.passkey_login(passkey, next_url='https://example.org/')
+        self.assertEqual(response.json()['redirect_url'], '/')
+
+    def test_login_without_state(self):
+        # the challenge of the begin request is required: no replay of old responses
+        passkey = self.create_passkey(self.member)
+        with patch.object(PasskeyHelper, 'authenticate_complete', return_value=passkey):
+            response = self.client.post(
+                reverse('otp_webauthn:credential-authentication-complete'), data='{}', content_type='application/json'
+            )
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_inactive_member(self):
+        passkey = self.create_passkey(self.inactive_member)
+        response = self.passkey_login(passkey)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()['code'], 'user_disabled')
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_user_without_member(self):
+        user = User.objects.create_user('without_member')
+        passkey = WebAuthnCredential.objects.create(
+            user=user, credential_id=b'without-member', public_key=b'public-key', sign_count=0
+        )
+        response = self.passkey_login(passkey)
+        self.assertEqual(response.status_code, 403)
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_unconfirmed_email(self):
+        passkey = self.create_passkey(self.member)
+        Member.objects.filter(pk=self.member.pk).update(confirmed=False)
+        response = self.passkey_login(WebAuthnCredential.objects.get(pk=passkey.pk))
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()['code'], 'mail_unconfirmed')
+        self.assertIsNone(self.logged_in_user_id())
+        # like the login with password: the confirmation is sent again
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_second_factor_only_with_own_passkey(self):
+        # after the password, the passkey of another account does not verify
+        self.create_backup_codes(self.member)
+        self.create_passkey(self.member)
+        other = self.create_passkey(self.member2)
+        self.password_login(self.member)
+        response = self.passkey_login(other, logout=False)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()['code'], 'other_account')
+        self.assertFalse(self.is_verified())
+
+    def test_second_factor_with_passkey(self):
+        self.create_backup_codes(self.member)
+        passkey = self.create_passkey(self.member)
+        self.password_login(self.member)
+        self.assertFalse(self.is_verified())
+        response = self.passkey_login(passkey, logout=False)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertTrue(self.is_verified())
+
+    @override_settings(JUNTAGRICO_MFA={'passkey': False})
+    def test_disabled(self):
+        response = self.client.get(reverse('login'))
+        self.assertNotContains(response, 'passkey')
+        self.assertContains(response, 'autocomplete="username"')
+        response = self.client.post(reverse('otp_webauthn:credential-authentication-begin'))
+        self.assertEqual(response.status_code, 404)
+        # password login works for accounts with passkeys, e.g. after disabling them
+        self.create_passkey(self.member)
+        self.password_login(self.member)
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+
+
+class PasskeyBackendTests(MfaTestCase):
+    """The login view rejects these accounts before, the backend also does for any other use of authenticate"""
+
+    def test_active_member(self):
+        self.assertTrue(PasskeyBackend().user_can_authenticate(self.member.user))
+
+    def test_inactive_member(self):
+        self.assertFalse(PasskeyBackend().user_can_authenticate(self.inactive_member.user))
+
+    def test_inactive_user(self):
+        self.member.user.is_active = False
+        self.assertFalse(PasskeyBackend().user_can_authenticate(self.member.user))
+
+    def test_user_without_member(self):
+        user = User.objects.create_user('without_member')
+        self.assertFalse(PasskeyBackend().user_can_authenticate(user))
+
+    def authenticate(self, **kwargs):
+        return PasskeyBackend().authenticate(RequestFactory().post('/'), **kwargs)
+
+    def test_passkey(self):
+        passkey = self.create_passkey(self.member)
+        self.assertEqual(self.authenticate(webauthn_credential=passkey), self.member.user)
+        self.assertIsNone(self.authenticate(webauthn_credential=self.create_passkey(self.inactive_member)))
+
+    def test_password_never_logs_in(self):
+        # the next backend (AuthenticateWithEmail) checks the password
+        self.assertIsNone(self.authenticate(username=self.member.email, password=PASSWORD))
+        self.assertIsNone(self.authenticate())
+
+    def test_password_refused_with_passkey(self):
+        self.create_passkey(self.member)
+        with self.assertRaises(PermissionDenied):
+            self.authenticate(username=self.member.email, password=PASSWORD)
+        # wrong password: nothing revealed, the next backend refuses it
+        self.assertIsNone(self.authenticate(username=self.member.email, password='wrong'))
+        self.assertIsNone(self.authenticate(username='unknown@example.org', password=PASSWORD))
+
+    def test_password_allowed_with_backup_codes(self):
+        self.create_passkey(self.member)
+        self.create_backup_codes(self.member)
+        self.assertIsNone(self.authenticate(username=self.member.email, password=PASSWORD))
+
+
+class PasskeyManagementTests(MfaTestCase):
+    def begin_registration(self):
+        return self.client.post(reverse('otp_webauthn:credential-registration-begin'))
+
+    def test_register_requires_login(self):
+        self.assertEqual(self.begin_registration().status_code, 403)
+
+    def test_register(self):
+        self.login(self.member)
+        response = self.begin_registration()
+        self.assertEqual(response.status_code, 200, response.content)
+        options = response.json()
+        # the passkey managers show email and name of the member
+        self.assertEqual(options['user']['name'], self.member.email)
+        self.assertEqual(options['user']['displayName'], f'{self.member.first_name} {self.member.last_name}')
+        self.assertEqual(options['rp'], {'id': 'localhost', 'name': 'juntagrico-mfa'})
+
+        def register_complete(helper, user, state, data):
+            return self.create_passkey(user.member)
+
+        with patch.object(PasskeyHelper, 'register_complete', register_complete):
+            response = self.client.post(
+                reverse('otp_webauthn:credential-registration-complete'), data='{}', content_type='application/json'
+            )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertTrue(WebAuthnCredential.objects.filter(user=self.member.user).exists())
+
+    def test_no_registration_while_impersonating(self):
+        # the passkey of the impersonator would log in to the account of the impersonated member
+        self.login(self.admin)
+        self.client.get(reverse('impersonate-start', args=[self.member.user.pk]))
+        response = self.begin_registration()
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()['code'], 'impersonating')
+        response = self.client.get(reverse('mfa'))
+        self.assertNotContains(response, 'id="passkey-register-button"')
+
+    def test_list(self):
+        self.create_passkey(self.member, name='Laptop')
+        self.create_passkey(self.member2, name='Other phone')
+        response = self.assertGet(reverse('mfa'))
+        self.assertContains(response, 'Laptop')
+        self.assertNotContains(response, 'Other phone')
+        self.assertContains(response, 'id="passkey-register-button"')
+        self.assertContains(response, 'otp_webauthn_register.js')
+        self.assertContains(response, 'nicht mehr nur mit deinem Passwort')
+
+    def test_delete(self):
+        own = self.create_passkey(self.member)
+        other = self.create_passkey(self.member2)
+        # only own passkeys
+        self.assertPost(reverse('mfa-passkey-delete', args=[other.pk]), code=404)
+        self.assertTrue(WebAuthnCredential.objects.filter(pk=other.pk).exists())
+        self.assertPost(reverse('mfa-passkey-delete', args=[own.pk]), code=302)
+        self.assertFalse(WebAuthnCredential.objects.filter(pk=own.pk).exists())
+        # POST only
+        self.assertGet(reverse('mfa-passkey-delete', args=[other.pk]), code=405)
+
+    def test_no_delete_while_impersonating(self):
+        passkey = self.create_passkey(self.member)
+        self.login(self.admin)
+        self.client.get(reverse('impersonate-start', args=[self.member.user.pk]))
+        self.client.post(reverse('mfa-passkey-delete', args=[passkey.pk]))
+        self.assertTrue(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
+
+    def test_admin(self):
+        # administrators can delete passkeys, e.g. if a member lost them
+        passkey = self.create_passkey(self.member, name='Lost phone')
+        response = self.assertGet(reverse('admin:django_otp_webauthn_webauthncredential_changelist'), member=self.admin)
+        self.assertContains(response, 'Lost phone')
+        self.assertGet(reverse('admin:django_otp_webauthn_webauthncredential_delete', args=[passkey.pk]),
+                       member=self.admin)
+        # members without permission can not see them
+        self.assertGet(reverse('admin:django_otp_webauthn_webauthncredential_changelist'), member=self.member2,
+                       code=302)
+
+
+class PasskeyCeremonyTests(MfaTestCase):
+    """Registration and login with real signed WebAuthn responses, without replacing the verification"""
+
+    def post_json(self, url_name, data=None):
+        return self.client.post(reverse(url_name), data=json.dumps(data or {}), content_type='application/json')
+
+    def register(self, authenticator):
+        options = self.post_json('otp_webauthn:credential-registration-begin').json()
+        return self.post_json('otp_webauthn:credential-registration-complete', authenticator.create(options))
+
+    def sign_in(self, authenticator):
+        options = self.post_json('otp_webauthn:credential-authentication-begin').json()
+        return self.post_json('otp_webauthn:credential-authentication-complete', authenticator.get(options))
+
+    def test_register_and_login(self):
+        authenticator = SoftAuthenticator()
+        self.login(self.member)
+        response = self.register(authenticator)
+        self.assertEqual(response.status_code, 200, response.content)
+        passkey = WebAuthnCredential.objects.get(user=self.member.user)
+        self.assertEqual(bytes(passkey.credential_id), authenticator.credential_id)
+
+        self.client.logout()
+        response = self.sign_in(authenticator)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        passkey.refresh_from_db()
+        self.assertEqual(passkey.sign_count, 1)
+        self.assertIsNotNone(passkey.last_used_at)
+        # the password does not work any more
+        self.password_login(self.member)
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_forged_signature(self):
+        authenticator = SoftAuthenticator()
+        self.login(self.member)
+        self.register(authenticator)
+        self.client.logout()
+        # another key with the same credential id
+        authenticator.key = ec.generate_private_key(ec.SECP256R1())
+        response = self.sign_in(authenticator)
+        self.assertNotEqual(response.status_code, 200)
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_other_origin(self):
+        # a phishing site can not use the passkey
+        authenticator = SoftAuthenticator()
+        self.login(self.member)
+        self.register(authenticator)
+        self.client.logout()
+        authenticator.origin = 'https://phishing.example.org'
+        response = self.sign_in(authenticator)
+        self.assertNotEqual(response.status_code, 200)
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_unknown_passkey(self):
+        authenticator = SoftAuthenticator()
+        authenticator.user_handle = b64encode(b'unknown')
+        response = self.sign_in(authenticator)
+        self.assertEqual(response.status_code, 404)
+        self.assertIsNone(self.logged_in_user_id())

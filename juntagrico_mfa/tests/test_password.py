@@ -1,0 +1,184 @@
+from django.contrib.auth.tokens import default_token_generator
+from django.core import mail
+from django.test import override_settings
+from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from django_otp_webauthn.models import WebAuthnCredential
+from juntagrico.config import Config
+
+from juntagrico_mfa.models import BackupCode, BackupCodeDevice
+
+from . import PASSWORD, MfaTestCase
+
+NEW_PASSWORD = 'New-Mfa-Test-Password-2026'
+
+
+class PasswordLockTests(MfaTestCase):
+    """Only a passkey replaces the password"""
+
+    def test_password_login_without_methods(self):
+        self.password_login(self.member)
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+
+    def test_no_password_login_with_passkey(self):
+        self.create_passkey(self.member)
+        response = self.password_login(self.member)
+        self.assertIsNone(self.logged_in_user_id())
+        self.assertContains(response, 'Für dein Konto ist ein Passkey eingerichtet')
+        self.assertContains(response, Config.contacts('for_members'))
+
+    def test_wrong_password_does_not_reveal_passkey(self):
+        self.create_passkey(self.member)
+        response = self.password_login(self.member, password='wrong')
+        self.assertNotContains(response, 'Passkey eingerichtet')
+        self.assertContains(response, 'Sorry, das ist kein gültiges Login')
+
+    def test_no_admin_login_with_passkey(self):
+        self.create_passkey(self.admin)
+        self.password_login(self.admin, url='admin:login')
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_totp_keeps_password(self):
+        # the authenticator app is a second factor after the password
+        self.create_totp(self.member)
+        self.password_login(self.member)
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.assertFalse(self.is_verified())
+        response = self.client.get(reverse('home'))
+        self.assertRedirects(response, reverse('mfa-verify') + '?next=%2F', fetch_redirect_response=False)
+
+    @override_settings(JUNTAGRICO_MFA={'passkey_replaces_password': False})
+    def test_password_login_on_staging(self):
+        # e.g. on staging: passkeys in addition to the password, to test and debug efficiently
+        self.create_passkey(self.member)
+        self.password_login(self.member)
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+
+class RecoveryLoginTests(MfaTestCase):
+    """Lost passkeys: password and a backup code"""
+
+    def test_password_and_backup_code(self):
+        self.create_passkey(self.member)
+        codes = self.create_backup_codes(self.member)
+        self.password_login(self.member, next_url='/my/profile')
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.assertFalse(self.is_verified())
+        # no access before the code
+        response = self.client.get(reverse('home'))
+        self.assertRedirects(response, reverse('mfa-verify') + '?next=%2F', fetch_redirect_response=False)
+        response = self.client.get(reverse('mfa-verify'))
+        self.assertContains(response, 'Gib einen deiner Backup-Codes ein')
+        response = self.verify(codes[0], next_url='/my/profile')
+        self.assertRedirects(response, '/my/profile', fetch_redirect_response=False)
+        self.assertTrue(self.is_verified())
+        self.assertEqual(self.client.get(reverse('mfa')).status_code, 200)
+
+
+class PasswordResetTests(MfaTestCase):
+    def reset_link(self, member):
+        return reverse('password_reset_confirm', args=[
+            urlsafe_base64_encode(force_bytes(member.user.pk)), default_token_generator.make_token(member.user)
+        ])
+
+    def request_reset(self, member):
+        self.client.logout()
+        mail.outbox = []
+        return self.client.post(reverse('password_reset'), {'email': member.email}, follow=True)
+
+    def open_reset_link(self, member):
+        self.client.logout()
+        response = self.client.get(self.reset_link(member), follow=True)  # redirects to the url with set-password
+        return response, response.redirect_chain[-1][0]
+
+    def test_reset_without_methods(self):
+        self.create_passkey(self.member2)  # only the methods of the account count
+        self.request_reset(self.member)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+        response, url = self.open_reset_link(self.member)
+        self.assertNotContains(response, 'backup_code')
+        self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
+
+    def test_no_reset_with_passkey_only(self):
+        self.create_passkey(self.member)
+        with_passkey = self.request_reset(self.member)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.member.email])
+        self.assertNotIn('/accounts/reset/', mail.outbox[0].body)
+        self.assertIn('Passkey', mail.outbox[0].body)
+        self.assertIn(Config.contacts('for_members'), mail.outbox[0].body)
+        # the page does not reveal whether an account has a passkey
+        without_passkey = self.request_reset(self.member2)
+        self.assertEqual(with_passkey.redirect_chain, without_passkey.redirect_chain)
+        self.assertEqual(with_passkey.content, without_passkey.content)
+
+    def test_reset_with_passkey_and_backup_code(self):
+        self.create_passkey(self.member)
+        codes = self.create_backup_codes(self.member)
+        self.request_reset(self.member)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+        response, url = self.open_reset_link(self.member)
+        self.assertContains(response, 'name="backup_code"')
+        # the email alone is not enough
+        response = self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post(url, {
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'backup_code': 'wrong-code'})
+        self.assertContains(response, 'Dieser Backup-Code ist ungültig')
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(PASSWORD))
+        # django-otp waits after a wrong code
+        response = self.client.post(url, {
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'backup_code': codes[0]})
+        self.assertContains(response, 'Bitte warte einen Moment')
+        BackupCodeDevice.objects.get(user=self.member.user).throttle_reset()
+        # with a backup code: new password, logged in and verified, to add a new passkey
+        response = self.client.post(url, {
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'backup_code': codes[0]})
+        self.assertRedirects(response, reverse('mfa'), fetch_redirect_response=False)
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.assertTrue(self.is_verified())
+        self.assertEqual(BackupCode.objects.filter(device__user=self.member.user).count(), len(codes) - 1)
+
+    def test_reset_link_requested_before_passkey(self):
+        url = self.reset_link(self.member)
+        self.create_passkey(self.member)
+        self.client.logout()
+        response = self.client.get(url, follow=True)
+        set_password_url = response.redirect_chain[-1][0]
+        self.client.post(set_password_url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(PASSWORD))
+
+    def test_reset_with_totp(self):
+        # the authenticator app is still needed after the reset
+        self.create_totp(self.member)
+        self.request_reset(self.member)
+        response, url = self.open_reset_link(self.member)
+        self.assertNotContains(response, 'name="backup_code"')
+        self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
+        self.password_login(self.member, password=NEW_PASSWORD)
+        self.assertFalse(self.is_verified())
+
+    def test_reset_after_admin_deleted_passkeys(self):
+        self.create_passkey(self.member)
+        WebAuthnCredential.objects.filter(user=self.member.user).delete()
+        self.request_reset(self.member)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+
+    @override_settings(JUNTAGRICO_MFA={'passkey_replaces_password': False})
+    def test_reset_on_staging(self):
+        passkey = self.create_passkey(self.member)
+        self.request_reset(self.member)
+        response, url = self.open_reset_link(self.member)
+        self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
+        self.assertTrue(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
