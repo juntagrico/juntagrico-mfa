@@ -66,7 +66,7 @@ class MfaTestCase(JuntagricoTestCase):
     BACKEND = 'juntagrico.util.auth.AuthenticateWithEmail'
 
     def login(self, member, verified=True):
-        """Log in like force_login (with the backend of juntagrico, not the first one of the settings: axes)"""
+        """Log in like force_login (with the backend of juntagrico, not the first one of the settings, e.g. axes)"""
         self.client.force_login(member.user, backend=self.BACKEND)
         if verified:
             device = next(devices_for_user(member.user), None)

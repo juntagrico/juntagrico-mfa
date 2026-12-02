@@ -207,6 +207,8 @@ class PasskeyManagementTests(MfaTestCase):
         self.assertContains(response, 'id="passkey-register-button"')
         self.assertContains(response, 'otp_webauthn_register.js')
         self.assertContains(response, 'nicht mehr nur mit deinem Passwort')
+        # how to add passkeys on other devices without the password
+        self.assertContains(response, 'scanne den QR-Code')
 
     def test_delete(self):
         own = self.create_passkey(self.member)

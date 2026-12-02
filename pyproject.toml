@@ -12,7 +12,8 @@ readme = "README.md"
 license = "LGPL-3.0-only"
 requires-python = ">=3.11"
 dependencies = [
-    "juntagrico>=2.2.0",
+    # needs the login hooks of juntagrico (branch feature/mfa-hooks), change to >=2.2.0 when they are released
+    "juntagrico>=2.1.1",
     "Django>=5.2,<6",
     "django-otp>=1.7,<2",
     "django-otp-webauthn~=0.10.3",
@@ -35,9 +36,6 @@ classifiers = [
     "Topic :: Security",
 ]
 dynamic = ["version"]
-
-[project.optional-dependencies]
-axes = ["django-axes>=8"]
 
 [project.urls]
 Homepage = "https://www.juntagrico.org"
@@ -69,6 +67,9 @@ known_first_party = ["juntagrico_mfa"]
 extend_exclude = ["testsettings.py", "testurls.py", "manage.py"]
 
 [tool.deptry.per_rule_ignores]
+# django-axes is used if the project has it, it is no dependency
+DEP001 = ["axes"]
+DEP004 = ["axes"]
 # cryptography and cbor2 are dependencies of django-otp-webauthn, only used by the tests
 DEP003 = ["cbor2", "cryptography"]
 

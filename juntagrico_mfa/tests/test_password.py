@@ -5,13 +5,13 @@ from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django_otp_webauthn.models import WebAuthnCredential
-from juntagrico.config import Config
 
 from juntagrico_mfa.models import BackupCode, BackupCodeDevice
 
 from . import PASSWORD, MfaTestCase
 
 NEW_PASSWORD = 'New-Mfa-Test-Password-2026'
+CONTACTS = {'technical': 'it@example.org', 'for_members': 'members@example.org'}
 
 
 class PasswordLockTests(MfaTestCase):
@@ -21,12 +21,15 @@ class PasswordLockTests(MfaTestCase):
         self.password_login(self.member)
         self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
 
+    @override_settings(CONTACTS=CONTACTS)
     def test_no_password_login_with_passkey(self):
         self.create_passkey(self.member)
         response = self.password_login(self.member)
         self.assertIsNone(self.logged_in_user_id())
         self.assertContains(response, 'Für dein Konto ist ein Passkey eingerichtet')
-        self.assertContains(response, Config.contacts('for_members'))
+        # the IT contact
+        self.assertContains(response, 'it@example.org')
+        self.assertNotContains(response, 'members@example.org')
 
     def test_wrong_password_does_not_reveal_passkey(self):
         self.create_passkey(self.member)
@@ -104,6 +107,7 @@ class PasswordResetTests(MfaTestCase):
         self.member.user.refresh_from_db()
         self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
 
+    @override_settings(CONTACTS=CONTACTS)
     def test_no_reset_with_passkey_only(self):
         self.create_passkey(self.member)
         with_passkey = self.request_reset(self.member)
@@ -111,7 +115,8 @@ class PasswordResetTests(MfaTestCase):
         self.assertEqual(mail.outbox[0].to, [self.member.email])
         self.assertNotIn('/accounts/reset/', mail.outbox[0].body)
         self.assertIn('Passkey', mail.outbox[0].body)
-        self.assertIn(Config.contacts('for_members'), mail.outbox[0].body)
+        self.assertIn('it@example.org', mail.outbox[0].body)
+        self.assertNotIn('members@example.org', mail.outbox[0].body)
         # the page does not reveal whether an account has a passkey
         without_passkey = self.request_reset(self.member2)
         self.assertEqual(with_passkey.redirect_chain, without_passkey.redirect_chain)

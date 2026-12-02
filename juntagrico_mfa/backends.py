@@ -29,12 +29,18 @@ class PasskeyBackend(WebAuthnBackend):
 
     @staticmethod
     def check_password_allowed(request, username, password):
-        user = User.objects.filter(member__email__iexact=username).first()
+        # like juntagrico.util.auth.AuthenticateWithEmail: the email of the member, or the username
+        user = User.objects.filter(member__email__iexact=username).first() or User.objects.filter(
+            username=username).first()
+        if user is None:
+            # as long as for existing accounts: the time must not reveal which accounts exist
+            User().set_password(password)
+            return
         # only explain after the password was checked: the message must not reveal anything about the account
-        if user is None or not user.check_password(password):
+        if not user.check_password(password):
             return
         if methods.password_replaced(user) and not methods.has_backup_codes(user):
-            contact = escape(Config.contacts('for_members'))
+            contact = escape(Config.contacts('technical'))
             set_login_error(request, _(
                 'Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. '
                 'Hast du keinen Zugriff mehr darauf, wende dich an {contact}.'

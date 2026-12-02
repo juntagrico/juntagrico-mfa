@@ -18,7 +18,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from juntagrico.config import Config
 from juntagrico.view_decorators import highlighted_menu
 
-from juntagrico_mfa import conf, methods
+from juntagrico_mfa import conf, mailer, methods
 from juntagrico_mfa.forms import BackupCodesConfirmForm, CodeForm
 from juntagrico_mfa.models import BackupCodeDevice, generate_code
 from juntagrico_mfa.views import is_impersonating, refuse_impersonating, safe_next
@@ -38,7 +38,7 @@ def method_required(method):
 
 
 @login_required
-@highlighted_menu('mfa')
+@highlighted_menu('membership')
 def overview(request):
     user = request.user
     backup_device = methods.backup_code_device(user)
@@ -52,7 +52,7 @@ def overview(request):
         'has_method': methods.has_method(user),
         'required': methods.is_required(user),
         'passkey_replaces_password': conf.get('passkey_replaces_password'),
-        'contact': Config.contacts('for_members'),
+        'contact': Config.contacts('technical'),
         'impersonating': is_impersonating(request),
     })
 
@@ -72,7 +72,7 @@ def totp_url(device, user):
 
 @login_required
 @method_required(methods.TOTP)
-@highlighted_menu('mfa')
+@highlighted_menu('membership')
 def totp_setup(request):
     if refuse_impersonating(request) or methods.has_totp(request.user):
         return redirect('mfa')
@@ -85,6 +85,7 @@ def totp_setup(request):
             device.confirmed = True
             device.save()
             otp_login(request, device)
+            mailer.security_notice(request.user.member, 'totp_added')
             messages.success(request, _('Die Authenticator-App ist eingerichtet.'))
             return after_first_method(request)
         form.add_error('code', _('Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es nochmals.'))
@@ -109,8 +110,11 @@ def after_first_method(request):
 @method_required(methods.TOTP)
 def totp_delete(request):
     if not refuse_impersonating(request):
+        deleted, _deleted = TOTPDevice.objects.filter(user=request.user, confirmed=True).delete()
         TOTPDevice.objects.filter(user=request.user).delete()
         methods.remove_backup_codes_without_method(request.user)
+        if deleted:
+            mailer.security_notice(request.user.member, 'totp_removed')
         messages.success(request, _('Die Authenticator-App wurde entfernt.'))
     return redirect('mfa')
 
@@ -120,15 +124,17 @@ def totp_delete(request):
 @method_required(methods.PASSKEY)
 def passkey_delete(request, passkey_id):
     if not refuse_impersonating(request):
-        get_object_or_404(methods.passkeys(request.user), pk=passkey_id).delete()
+        passkey = get_object_or_404(methods.passkeys(request.user), pk=passkey_id)
+        passkey.delete()
         methods.remove_backup_codes_without_method(request.user)
+        mailer.security_notice(request.user.member, 'passkey_removed', passkey.name)
         messages.success(request, _('Passkey gelöscht'))
     return redirect('mfa')
 
 
 @login_required
 @method_required(methods.BACKUP_CODES)
-@highlighted_menu('mfa')
+@highlighted_menu('membership')
 def backup_codes(request):
     """
     New codes are shown once and only saved (hashed), when the member confirms that they saved them.
@@ -149,6 +155,7 @@ def backup_codes(request):
             user=request.user, name=_('Backup-Codes'))
         device.set_codes(pending)
         del request.session[PENDING_CODES_KEY]
+        mailer.security_notice(request.user.member, 'backup_codes_created')
         messages.success(request, _('Die Backup-Codes sind gespeichert. Jeder Code funktioniert nur einmal.'))
         return redirect('mfa')
     device = methods.backup_code_device(request.user)

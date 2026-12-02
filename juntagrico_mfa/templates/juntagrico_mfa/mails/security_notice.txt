@@ -1,0 +1,14 @@
+{% extends "juntagrico/mails/member/base.txt" %}
+{% load i18n %}
+
+{% block message %}
+{{ event }}{% if name %} ({{ name }}){% endif %}
+
+{% blocktrans trimmed with time=time|date:"SHORT_DATETIME_FORMAT" %}
+Zeitpunkt: {{ time }}
+{% endblocktrans %}
+
+{% blocktrans trimmed %}
+Warst du das nicht? Dann ändere sofort dein Passwort und wende dich an {{ contact }}.
+{% endblocktrans %}
+{% endblock %}

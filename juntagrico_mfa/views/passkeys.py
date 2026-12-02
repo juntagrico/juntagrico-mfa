@@ -1,13 +1,15 @@
 """
 The WebAuthn ceremonies of django-otp-webauthn, with the conditions of juntagrico.
 """
+import json
+
 from django.utils.translation import gettext_lazy as _
 from django_otp_webauthn import exceptions, views
 from juntagrico.config import Config
 from juntagrico.entity.member import Member
 from juntagrico.mailer import membernotification
 
-from juntagrico_mfa import methods
+from juntagrico_mfa import mailer, methods
 from juntagrico_mfa.helpers import PasskeyHelper
 from juntagrico_mfa.views import IMPERSONATING, is_impersonating
 
@@ -69,7 +71,12 @@ class BeginCredentialRegistrationView(RegistrationMixin, views.BeginCredentialRe
 
 
 class CompleteCredentialRegistrationView(RegistrationMixin, views.CompleteCredentialRegistrationView):
-    pass
+    def post(self, *args, **kwargs):
+        # errors are raised as exceptions: the response is the one of a new passkey
+        response = super().post(*args, **kwargs)
+        passkey = methods.passkeys(self.request.user).filter(pk=json.loads(response.content)['id']).first()
+        mailer.security_notice(self.request.user.member, 'passkey_added', passkey.name if passkey else '')
+        return response
 
 
 class BeginCredentialAuthenticationView(PasskeyMixin, views.BeginCredentialAuthenticationView):

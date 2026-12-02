@@ -37,8 +37,12 @@ INSTALLED_APPS = [
     'polymorphic',
     'import_export',
     'djrichtextfield',
-    'axes',
 ]
+
+# django-axes is optional: used if the project has it. JUNTAGRICO_MFA_AXES=0 tests without it
+AXES = os.environ.get('JUNTAGRICO_MFA_AXES', '1') != '0'
+if AXES:
+    INSTALLED_APPS.append('axes')
 
 DATABASES = {
     'default': {
@@ -63,8 +67,9 @@ MIDDLEWARE = [
     'juntagrico.middleware.RequirePasswordChangeMiddleware',
     'django.contrib.sites.middleware.CurrentSiteMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'axes.middleware.AxesMiddleware',
 ]
+if AXES:
+    MIDDLEWARE.append('axes.middleware.AxesMiddleware')
 
 TEMPLATES = [
     {
@@ -89,7 +94,7 @@ TEMPLATES = [
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 AUTHENTICATION_BACKENDS = (
-    'axes.backends.AxesStandaloneBackend',
+    *(['axes.backends.AxesStandaloneBackend'] if AXES else []),
     # login with passkeys. Before AuthenticateWithEmail: refuses the password of accounts with a passkey
     'juntagrico_mfa.backends.PasskeyBackend',
     'juntagrico.util.auth.AuthenticateWithEmail',

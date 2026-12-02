@@ -1,3 +1,6 @@
+from unittest import skipIf, skipUnless
+
+from django.apps import apps
 from django.test import override_settings
 from django.urls import reverse
 
@@ -104,6 +107,7 @@ class BackupCodeVerifyTests(MfaTestCase):
         self.assertContains(self.client.get(reverse('home')), 'Es bleiben noch 2 Codes')
 
 
+@skipUnless(apps.is_installed('axes'), 'django-axes is not installed')
 @override_settings(AXES_FAILURE_LIMIT=3)
 class AxesTests(MfaTestCase):
     """Wrong codes count as failed logins"""
@@ -162,3 +166,19 @@ class AdminTests(MfaTestCase):
         self.assertGet(reverse('admin:juntagrico_mfa_backupcodedevice_add'), member=self.admin, code=403)
         self.assertGet(reverse('admin:juntagrico_mfa_backupcodedevice_delete', args=[device.pk]), member=self.admin)
         self.assertGet(reverse('admin:otp_totp_totpdevice_changelist'), member=self.admin)
+
+
+@skipIf(apps.is_installed('axes'), 'django-axes is installed')
+class WithoutAxesTests(MfaTestCase):
+    """Without django-axes, django-otp makes wrong codes wait longer, nothing locks the account"""
+
+    def test_wrong_codes(self):
+        self.create_passkey(self.member)
+        codes = self.create_backup_codes(self.member)
+        self.password_login(self.member)
+        for _ in range(10):
+            self.verify('wrong-code')
+            BackupCodeDevice.objects.filter(user=self.member.user).update(throttling_failure_count=0)
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.verify(codes[0])
+        self.assertTrue(self.is_verified())

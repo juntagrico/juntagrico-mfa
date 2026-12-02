@@ -11,8 +11,8 @@ Two-factor authentication for [juntagrico](https://github.com/juntagrico/juntagr
 - **Authenticator app** (TOTP): a code from an app like Google Authenticator after the password.
 - **Backup codes**: single use codes, if the other methods are not available. Shown once and stored as hashes only.
 
-Each method can be enabled separately. Members set up their methods on the page "Anmeldung & Sicherheit"
-(`/my/mfa/`), the start page invites them. A setting makes two-factor authentication mandatory for members with
+Each method can be enabled separately. Members manage their methods from their membership page ("Mitgliedschaft"),
+on the page "Anmeldung & Sicherheit" (`/my/mfa/`). The start page invites them. A setting makes two-factor authentication mandatory for members with
 certain privileges or groups.
 
 Based on [django-otp](https://github.com/django-otp/django-otp) and
@@ -20,7 +20,7 @@ Based on [django-otp](https://github.com/django-otp/django-otp) and
 
 ## Installation
 
-Requires juntagrico 2.2 (until its release: the branch `feature/mfa-hooks`, see `requirements.txt`).
+Requires the login hooks of juntagrico 2.2. Until its release: juntagrico from the branch `feature/mfa-hooks`.
 
     pip install juntagrico-mfa
 
@@ -101,6 +101,8 @@ JUNTAGRICO_MFA = {
         'groups': [],  # names of groups, e.g. ['Betriebsgruppe']
     },
     'backup_code_count': 10,
+    # email the member when a method is added or removed, backup codes are created or a backup code is used
+    'security_emails': True,
     # name in the authenticator apps, default: ORGANISATION_NAME of juntagrico
     'totp_issuer': None,
 }
@@ -111,7 +113,7 @@ JUNTAGRICO_MFA = {
 | The account has | Login |
 |---|---|
 | no method | password |
-| passkey | passkey only. The password is refused with a message, unless the account has backup codes |
+| passkey | passkey only. The password is refused with a message naming the IT contact (`CONTACTS['technical']`), unless the account has backup codes |
 | passkey and backup codes | passkey, or password and a backup code (if the passkeys are lost) |
 | authenticator app | password and a code from the app or a backup code |
 
@@ -123,7 +125,8 @@ JUNTAGRICO_MFA = {
 
 ### Password reset
 
-- Accounts with a passkey and without backup codes get an email to contact the administration instead of the reset link.
+- Accounts with a passkey and without backup codes get an email to contact the IT contact of juntagrico
+  (`CONTACTS['technical']`) instead of the reset link.
   The page after the request looks the same for all addresses.
 - Accounts with a passkey and backup codes need a backup code to set the new password. They are then logged in and
   can add a new passkey.
@@ -136,18 +139,35 @@ Administrators delete the methods of a member in the django admin: "WebAuthn cre
 
 ### Brute force protection
 
-Wrong codes count as failed logins (signal `user_login_failed`): [django-axes](https://github.com/jazzband/django-axes)
-locks the account like after wrong passwords, and logs it out on the verification page. In addition, django-otp waits
-longer after each wrong code.
+django-otp makes every wrong code wait longer before the next try.
 
-The password of an account with a passkey (without backup codes) is refused with `PermissionDenied`, which django-axes
-also counts as failed login.
+[django-axes](https://github.com/jazzband/django-axes) is no dependency of juntagrico-mfa, but it is used if the
+project has it (in `INSTALLED_APPS`): wrong codes count as failed logins (signal `user_login_failed`), so django-axes
+locks the account like after wrong passwords, and the code page logs it out. The password of an account with a passkey
+(without backup codes) is refused with `PermissionDenied`, which django-axes also counts as failed login.
+
+## Security notes
+
+- **Backup codes** are stored as HMAC with `SECRET_KEY`: the database alone is not enough to find them.
+  Changing `SECRET_KEY` makes them invalid, unless the old key stays in `SECRET_KEY_FALLBACKS`.
+- New backup codes are kept in the session until the member confirms that they saved them (or logs out).
+- **Security emails** tell the member about every added or removed method, new backup codes and a used backup code,
+  with the IT contact, in case somebody else did it.
+- **Admins** with the permissions on "TOTP devices" can see the QR code of a member's authenticator app in the django
+  admin, and could copy it. Only give these permissions to people who manage the logins.
+- URLs in juntagrico's `ALWAYS_ALLOWED_URLNAMES` are reachable before the second factor too: don't add pages
+  with personal data there.
+- **Disabling a method** in `JUNTAGRICO_MFA` removes the protection of the accounts that use it, without notice.
+- Removing a method or creating new backup codes does not ask for a second factor again: the session is verified
+  already. The security emails make such changes visible.
 
 ## Development
 
+Needs a checkout of juntagrico next to this repository (`../juntagrico`), on the branch `feature/mfa-hooks`
+until juntagrico 2.2 is released.
+
     python -m venv .venv
     .venv/bin/pip install -r requirements.txt
-    .venv/bin/pip install --no-deps -e .
     .venv/bin/python manage.py migrate
     .venv/bin/python manage.py runserver localhost:8000
 

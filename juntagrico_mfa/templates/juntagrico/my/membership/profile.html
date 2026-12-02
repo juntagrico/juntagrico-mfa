@@ -1,0 +1,27 @@
+{% extends "juntagrico/my/membership/profile.html" %}
+{% load i18n %}
+{% load juntagrico_mfa %}
+{% block password %}
+    {{ block.super }}
+    {% mfa_enabled as b_mfa %}
+    {% if b_mfa %}
+        {% has_mfa_method as b_has_method %}
+        <div class="row mb-5 mfa">
+            <div class="col-md-3">
+                {% trans "Zwei-Faktor-Anmeldung" %}
+            </div>
+            <div class="col-md-9">
+                <p>
+                    {% if b_has_method %}
+                        {% trans "Eingerichtet." %}
+                    {% else %}
+                        {% trans "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey." %}
+                    {% endif %}
+                </p>
+                <a href="{% url 'mfa' %}" class="btn btn-primary">
+                    {% trans "Login-Methoden verwalten" %}
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

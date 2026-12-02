@@ -17,6 +17,12 @@ def mfa_enabled():
 
 
 @register.simple_tag(takes_context=True)
+def has_mfa_method(context):
+    request = context.get('request')
+    return request is not None and methods.has_method(request.user)
+
+
+@register.simple_tag(takes_context=True)
 def show_mfa_invitation(context):
     request = context.get('request')
     if request is None or not request.user.is_authenticated:

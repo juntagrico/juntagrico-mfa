@@ -21,6 +21,8 @@ DEFAULTS = {
         'groups': [],  # names of groups
     },
     'backup_code_count': 10,
+    # email the member when a method is added or removed, backup codes are created or a backup code is used
+    'security_emails': True,
     # name of the account in authenticator apps, default: the organisation name of juntagrico
     'totp_issuer': None,
 }

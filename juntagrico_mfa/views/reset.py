@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 from django_otp import login as otp_login
 from juntagrico.config import Config
 
+from juntagrico_mfa import mailer
 from juntagrico_mfa.forms import MfaPasswordResetForm, MfaSetPasswordForm
 
 
@@ -37,6 +38,7 @@ class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
             # new password and backup code: logged in and verified, to add a new passkey
             auth_login(self.request, form.user, backend='juntagrico.util.auth.AuthenticateWithEmail')
             otp_login(self.request, form.backup_device)
+            mailer.security_notice(form.user.member, 'backup_code_used')
             messages.success(self.request, _(
                 'Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein '
                 'und lösche Passkeys, auf die du keinen Zugriff mehr hast.'

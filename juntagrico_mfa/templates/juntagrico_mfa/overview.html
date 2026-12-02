@@ -74,6 +74,14 @@
                 {% if not impersonating %}
                     {% include "juntagrico_mfa/passkey_register.html" %}
                 {% endif %}
+                <p class="mt-3 small text-muted mfa-other-devices">
+                    {% blocktrans trimmed %}
+                        Weitere Geräte: Meist wird dein Passkey automatisch auf deine anderen Geräte übertragen,
+                        z.B. mit dem iCloud-Schlüsselbund, dem Google-Passwortmanager oder deinem Passwortmanager.
+                        Sonst melde dich auf dem neuen Gerät mit „Mit Passkey anmelden“ an und scanne den QR-Code
+                        mit dem Handy, auf dem dein Passkey ist. Füge danach hier einen Passkey für das neue Gerät hinzu.
+                    {% endblocktrans %}
+                </p>
             </div>
         </div>
     {% endif %}

@@ -126,10 +126,31 @@ class InvitationTests(MfaTestCase):
         self.assertEqual(response.url, reverse('home'))
 
 
-class MenuTests(MfaTestCase):
-    def test_menu(self):
-        self.assertContains(self.assertGet(reverse('home')), f'href="{reverse("mfa")}"')
+class MembershipPageTests(MfaTestCase):
+    """The methods are managed from the membership page, not from an own menu entry"""
+
+    def test_profile(self):
+        response = self.assertGet(reverse('profile'))
+        self.assertContains(response, f'href="{reverse("mfa")}"')
+        self.assertContains(response, 'Noch nicht eingerichtet')
+        self.create_passkey(self.member)
+        self.assertContains(self.assertGet(reverse('profile')), 'Eingerichtet.')
+
+    def test_no_menu_entry(self):
+        response = self.assertGet(reverse('home'))
+        self.assertNotContains(response, 'Anmeldung &amp; Sicherheit')
+
+    def test_membership_menu_active(self):
+        response = self.assertGet(reverse('mfa'))
+        self.assertEqual(response.wsgi_request.active_menu, 'membership')
 
     @override_settings(JUNTAGRICO_MFA={'totp': False, 'passkey': False})
-    def test_no_menu_without_methods(self):
-        self.assertNotContains(self.assertGet(reverse('home')), f'href="{reverse("mfa")}"')
+    def test_no_link_without_methods(self):
+        self.assertNotContains(self.assertGet(reverse('profile')), f'href="{reverse("mfa")}"')
+
+    @override_settings(CONTACTS={'technical': 'it@example.org', 'for_members': 'members@example.org'})
+    def test_contact(self):
+        self.create_passkey(self.member)
+        response = self.assertGet(reverse('mfa'))
+        self.assertContains(response, 'it@example.org')
+        self.assertNotContains(response, 'members@example.org')

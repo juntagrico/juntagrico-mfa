@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # the branch with the login hooks until juntagrico 2.2 is released (requirements.txt uses the local checkout)
+  JUNTAGRICO: juntagrico @ git+https://github.com/juntagrico/juntagrico@feature/mfa-hooks
+
 jobs:
   lint:
     name: Ruff lint
@@ -34,22 +38,28 @@ jobs:
           python-version: '3.11'
       - name: Install
         run: |
-          pip install --upgrade -r requirements.txt
-          pip install --no-deps -e .
+          pip install "$JUNTAGRICO"
+          pip install -e . deptry
       - name: Run deptry
         run: deptry . --github-output
 
   tests:
-    name: Tests (${{ matrix.python-version }})
+    name: Tests (${{ matrix.python-version }}${{ matrix.axes == '0' && ', without django-axes' || '' }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     env:
       JUNTAGRICO_MFA_DATABASE: test.db
+      JUNTAGRICO_MFA_AXES: ${{ matrix.axes }}
     strategy:
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14']
+        axes: ['1']
+        include:
+          # django-axes is optional: used if the project has it
+          - python-version: '3.14'
+            axes: '0'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,10 +68,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        # juntagrico comes from the branch with the hooks until juntagrico 2.2 is released, see requirements.txt
         run: |
-          pip install --upgrade -r requirements.txt
-          pip install --no-deps -e .
+          pip install "$JUNTAGRICO"
+          pip install -e . coverage
+          if [ "$JUNTAGRICO_MFA_AXES" != "0" ]; then pip install "django-axes>=8"; fi
       - name: Migrations are complete
         run: python manage.py makemigrations --check --dry-run juntagrico_mfa
       - name: Run tests
@@ -69,12 +79,12 @@ jobs:
           echo "::remove-matcher owner=python::"
           coverage run manage.py test juntagrico_mfa
       - name: Coverage
-        if: ${{ matrix.python-version == '3.11' }}
+        if: ${{ matrix.python-version == '3.11' && matrix.axes == '1' }}
         run: |
           coverage report
           coverage lcov -o coverage.lcov
       - uses: qltysh/qlty-action/coverage@v2
-        if: ${{ matrix.python-version == '3.11' }}
+        if: ${{ matrix.python-version == '3.11' && matrix.axes == '1' }}
         continue-on-error: true
         with:
           oidc: true

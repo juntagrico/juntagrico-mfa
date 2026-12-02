@@ -1,11 +1,8 @@
-# Development and CI.
-# Until juntagrico 2.2 is released, juntagrico comes from the branch with the hooks juntagrico-mfa needs
-# (https://github.com/juntagrico/juntagrico, feature/mfa-hooks). Its version is still 2.1.x, so install
-# juntagrico-mfa without dependency check: pip install -r requirements.txt && pip install --no-deps -e .
-juntagrico @ git+https://github.com/juntagrico/juntagrico@feature/mfa-hooks
-django-otp>=1.7,<2
-django-otp-webauthn~=0.10.3
-segno>=1.6,<2
+# Development: juntagrico from the local checkout next to this repository, on the branch with the login hooks
+# (feature/mfa-hooks) until juntagrico 2.2 is released. CI installs that branch from GitHub instead.
+-e ../juntagrico
+-e .
+# not a dependency of juntagrico-mfa: used if the project has it. For the tests
 django-axes>=8
 coverage>=7.13.1
 deptry>=0.23

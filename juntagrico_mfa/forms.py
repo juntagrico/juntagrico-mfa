@@ -61,15 +61,25 @@ class MfaSetPasswordForm(SetPasswordForm):
                 widget=forms.TextInput(attrs={'autocomplete': 'one-time-code'}),
             )
 
-    def clean_backup_code(self):
-        code = self.cleaned_data['backup_code']
+    def clean(self):
+        cleaned_data = super().clean()
+        # check the backup code last: a typo in the passwords must not use up a code
+        if 'backup_code' in self.fields and not self.errors:
+            self.verify_backup_code(cleaned_data.get('backup_code'))
+        return cleaned_data
+
+    def verify_backup_code(self, code):
+        if not code:
+            return
         if attempts.is_locked(self.request, self.user):
-            raise forms.ValidationError(_('Zu viele falsche Versuche. Bitte versuche es später nochmals.'))
+            self.add_error('backup_code', _('Zu viele falsche Versuche. Bitte versuche es später nochmals.'))
+            return
         device = methods.backup_code_device(self.user)
         if device is not None and not device.verify_is_allowed()[0]:
-            raise forms.ValidationError(THROTTLED)
+            self.add_error('backup_code', THROTTLED)
+            return
         if device is None or not device.verify_token(code):
             attempts.failed(self.request, self.user)
-            raise forms.ValidationError(_('Dieser Backup-Code ist ungültig oder wurde schon verwendet.'))
+            self.add_error('backup_code', _('Dieser Backup-Code ist ungültig oder wurde schon verwendet.'))
+            return
         self.backup_device = device
-        return code

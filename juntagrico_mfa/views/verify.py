@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django_otp import login as otp_login
 
-from juntagrico_mfa import attempts, methods
+from juntagrico_mfa import attempts, mailer, methods
 from juntagrico_mfa.forms import THROTTLED, CodeForm
 from juntagrico_mfa.models import BackupCodeDevice
 from juntagrico_mfa.views import safe_next
@@ -67,6 +67,7 @@ def verify(request):
         if device:
             otp_login(request, device)
             if isinstance(device, BackupCodeDevice):
+                mailer.security_notice(user.member, 'backup_code_used')
                 remaining = device.remaining
                 messages.warning(request, ngettext(
                     'Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code.',

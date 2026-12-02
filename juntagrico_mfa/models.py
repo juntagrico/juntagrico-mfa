@@ -1,7 +1,9 @@
-import hashlib
 import secrets
 
+from django.conf import settings
+
 from django.db import models, transaction
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext_lazy as _
 from django_otp.models import Device, ThrottlingMixin, TimestampMixin
 
@@ -23,7 +25,8 @@ class BackupCodeDevice(TimestampMixin, ThrottlingMixin, Device):
     """
     Single use codes to log in, if the other methods are not available.
     Only hashes of the codes are stored: the codes are shown once, when they are generated.
-    With 10 random characters (about 49 bits), a salted SHA-256 is enough, a slow hash is not needed.
+    With 10 random characters (about 49 bits), a fast hash is enough. It is an HMAC with SECRET_KEY: the database alone
+    is not enough to find the codes. Codes hashed with a key in SECRET_KEY_FALLBACKS still work.
     """
     salt = models.CharField(max_length=32, default='')
 
@@ -31,8 +34,14 @@ class BackupCodeDevice(TimestampMixin, ThrottlingMixin, Device):
         verbose_name = _('Backup-Codes')
         verbose_name_plural = _('Backup-Codes')
 
-    def hash(self, code):
-        return hashlib.sha256(f'{self.salt}{normalize_code(code)}'.encode()).hexdigest()
+    def hash(self, code, secret=None):
+        return salted_hmac(
+            'juntagrico_mfa.backup_code', f'{self.salt}{normalize_code(code)}', secret=secret, algorithm='sha256'
+        ).hexdigest()
+
+    def hashes(self, code):
+        """The hash with SECRET_KEY and with each of SECRET_KEY_FALLBACKS"""
+        return [self.hash(code, secret) for secret in [settings.SECRET_KEY, *settings.SECRET_KEY_FALLBACKS]]
 
     def set_codes(self, codes):
         """Replaces the codes by the given ones. The device must be saved."""
@@ -52,7 +61,7 @@ class BackupCodeDevice(TimestampMixin, ThrottlingMixin, Device):
         verify_allowed, _ = self.verify_is_allowed()
         if not verify_allowed:
             return False
-        deleted, _ = self.codes.filter(code_hash=self.hash(token)).delete()
+        deleted, _ = self.codes.filter(code_hash__in=self.hashes(token)).delete()
         if deleted:
             self.throttle_reset()
             self.set_last_used_timestamp(commit=True)
