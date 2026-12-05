@@ -1,0 +1,670 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: juntagrico-mfa\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 15:38-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "Autenticación de dos factores"
+
+#, python-brace-format
+msgid ""
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
+"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
+msgstr ""
+"Tu cuenta tiene configurada una clave de acceso. Inicia sesión con la clave "
+"de acceso. Si ya no tienes acceso a ella, contacta con {contact}."
+
+msgid "Bitte warte einen Moment vor dem nächsten Versuch."
+msgstr "Espera un momento antes del siguiente intento."
+
+msgid "Code"
+msgstr "Código"
+
+msgid "Passwort"
+msgstr "Contraseña"
+
+msgid "Ich habe die Backup-Codes an einem sicheren Ort gespeichert."
+msgstr "He guardado los códigos de respaldo en un lugar seguro."
+
+msgid "Backup-Code"
+msgstr "Código de respaldo"
+
+msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
+msgstr "Demasiados intentos fallidos. Inténtalo de nuevo más tarde."
+
+msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
+msgstr "Este código de respaldo no es válido o ya se ha usado."
+
+msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
+msgstr "Se ha configurado una aplicación de autenticación para tu cuenta."
+
+msgid "Die Authenticator-App wurde von deinem Konto entfernt."
+msgstr "Se ha eliminado la aplicación de autenticación de tu cuenta."
+
+msgid "Ein Passkey wurde zu deinem Konto hinzugefügt."
+msgstr "Se ha añadido una clave de acceso a tu cuenta."
+
+msgid "Ein Passkey wurde von deinem Konto gelöscht."
+msgstr "Se ha eliminado una clave de acceso de tu cuenta."
+
+msgid ""
+"Für dein Konto wurden neue Backup-Codes erstellt. Die bisherigen sind "
+"ungültig."
+msgstr ""
+"Se han creado nuevos códigos de respaldo para tu cuenta. Los anteriores ya "
+"no son válidos."
+
+msgid "Jemand hat sich mit einem deiner Backup-Codes angemeldet."
+msgstr "Alguien ha iniciado sesión con uno de tus códigos de respaldo."
+
+msgid ""
+"Die Zwei-Faktor-Anmeldung wurde ausgeschaltet und ein neues Passwort "
+"gesetzt."
+msgstr ""
+"Se ha desactivado la autenticación de dos factores y se ha establecido una "
+"nueva contraseña."
+
+msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
+msgstr "Se ha cambiado la dirección de correo electrónico de tu cuenta."
+
+msgid "Neues Passwort angefordert"
+msgstr "Nueva contraseña solicitada"
+
+msgid "Änderung an deiner Anmeldung"
+msgstr "Cambio en tu inicio de sesión"
+
+msgid "Unbekannte Änderung an einer Anmeldung"
+msgstr "Cambio desconocido en un inicio de sesión"
+
+msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
+msgstr "Tu sesión ha finalizado. Vuelve a iniciar sesión."
+
+msgid ""
+"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
+"vorgeschrieben."
+msgstr ""
+"Configura primero la autenticación de dos factores. Es obligatoria para tu "
+"cuenta."
+
+msgid "Backup-Codes"
+msgstr "Códigos de respaldo"
+
+msgid "Sitzungs-Generation"
+msgstr "Generación de sesión"
+
+msgid "Sitzungs-Generationen"
+msgstr "Generaciones de sesión"
+
+msgid "Bitte bestätige zuerst, dass du es bist."
+msgstr "Confirma primero que eres tú."
+
+msgid ""
+"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
+"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
+msgstr ""
+"Con una clave de acceso, solo necesitas tu contraseña junto con un código de"
+" respaldo, por si ya no tienes acceso a tus claves de acceso."
+
+msgid ""
+"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
+msgstr "Tu contraseña ya no se usa mientras tengas una clave de acceso."
+
+msgid "Eingerichtet."
+msgstr "Configurada."
+
+msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
+msgstr ""
+"Aún no configurada. Protege tu cuenta, p. ej. con una clave de acceso."
+
+msgid "Login-Methoden verwalten"
+msgstr "Gestionar los métodos de inicio de sesión"
+
+msgid ""
+"Mit einem Backup-Code kommst du in dein Konto, wenn du deine anderen "
+"Methoden nicht verwenden kannst:"
+msgstr ""
+"Con un código de respaldo puedes entrar en tu cuenta si no puedes usar tus "
+"otros métodos:"
+
+msgid ""
+"Bei der Anmeldung anstelle des Codes aus der Authenticator-App, z.B. wenn du"
+" dein Handy verloren hast."
+msgstr ""
+"Al iniciar sesión, en lugar del código de la aplicación de autenticación, p."
+" ej. si has perdido tu móvil."
+
+msgid ""
+"Zusammen mit deinem Passwort, wenn du keinen Zugriff mehr auf deine Passkeys"
+" hast. Danach kannst du einen neuen Passkey einrichten."
+msgstr ""
+"Junto con tu contraseña, si ya no tienes acceso a tus claves de acceso. "
+"Después puedes configurar una nueva clave de acceso."
+
+msgid ""
+"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
+"Passwort vergessen hast."
+msgstr ""
+"Al restablecer la contraseña mediante el enlace por correo electrónico, si "
+"has olvidado tu contraseña."
+
+msgid "Bei der Anmeldung nach deinem Passwort."
+msgstr "Al iniciar sesión, después de tu contraseña."
+
+msgid ""
+"Jeder Code funktioniert nur einmal. Erzeuge neue Codes, bevor sie dir "
+"ausgehen."
+msgstr ""
+"Cada código funciona solo una vez. Crea códigos nuevos antes de que se te "
+"acaben."
+
+msgid ""
+"Speichere diese Codes an einem sicheren Ort, z.B. in deinem Passwortmanager,"
+" oder drucke sie aus. Sie werden nur jetzt angezeigt. Jeder Code "
+"funktioniert nur einmal."
+msgstr ""
+"Guarda estos códigos en un lugar seguro, p. ej. en tu gestor de contraseñas,"
+" o imprímelos. Solo se muestran ahora. Cada código funciona solo una vez."
+
+msgid "Deine bisherigen Backup-Codes werden ungültig."
+msgstr "Tus códigos de respaldo anteriores dejarán de ser válidos."
+
+msgid "Backup-Codes aktivieren"
+msgstr "Activar los códigos de respaldo"
+
+msgid "Drucken"
+msgstr "Imprimir"
+
+msgid "Abbrechen"
+msgstr "Cancelar"
+
+msgid "Neue Codes ersetzen deine bisherigen."
+msgstr "Los nuevos códigos sustituyen a los anteriores."
+
+msgid "Backup-Codes erzeugen"
+msgstr "Crear códigos de respaldo"
+
+msgid "Zurück"
+msgstr "Volver"
+
+msgid "Bestätige, dass du es bist"
+msgstr "Confirma que eres tú"
+
+msgid ""
+"Änderungen an deiner Anmeldung musst du zuerst bestätigen. So kann niemand "
+"sie ändern, der nur Zugriff auf deine offene Sitzung hat."
+msgstr ""
+"Primero tienes que confirmar los cambios en tu inicio de sesión. Así nadie "
+"que solo tenga acceso a tu sesión abierta puede cambiarlo."
+
+msgid "Gib den Code aus deiner Authenticator-App ein."
+msgstr "Introduce el código de tu aplicación de autenticación."
+
+msgid "Gib dein Passwort ein."
+msgstr "Introduce tu contraseña."
+
+msgid "Bestätigen"
+msgstr "Confirmar"
+
+msgid "Oder bestätige mit deinem Passkey:"
+msgstr "O confirma con tu clave de acceso:"
+
+msgid "Mit Passkey bestätigen"
+msgstr "Confirmar con clave de acceso"
+
+msgid ""
+"Schütze dein Konto mit einer Zwei-Faktor-Anmeldung, z.B. mit einem Passkey."
+msgstr ""
+"Protege tu cuenta con la autenticación de dos factores, p. ej. con una clave"
+" de acceso."
+
+msgid "Jetzt einrichten"
+msgstr "Configurar ahora"
+
+msgid "Später"
+msgstr "Más tarde"
+
+#, python-format
+msgid ""
+"%(name)s (%(email)s) hat gemeldet, eine Änderung an der Anmeldung nicht "
+"selbst gemacht zu haben."
+msgstr ""
+"%(name)s (%(email)s) ha informado de que no hizo un cambio en su inicio de "
+"sesión."
+
+msgid "Änderung"
+msgstr "Cambio"
+
+msgid "Gemeldet"
+msgstr "Notificado"
+
+msgid "Erledigt"
+msgstr "Hecho"
+
+msgid "Bitte prüfe das Konto und nimm mit der Person Kontakt auf."
+msgstr "Revisa la cuenta y ponte en contacto con la persona."
+
+#, python-format
+msgid ""
+"Du hast ein neues Passwort für \"%(c_organisation_name)s\" angefordert. Für "
+"dein Konto ist ein Passkey eingerichtet, der das Passwort ersetzt. Deshalb "
+"kann das Passwort nicht zurückgesetzt werden."
+msgstr ""
+"Has solicitado una nueva contraseña para \"%(c_organisation_name)s\". Tu "
+"cuenta tiene configurada una clave de acceso que sustituye a la contraseña. "
+"Por eso no se puede restablecer la contraseña."
+
+#, python-format
+msgid ""
+"Melde dich mit deinem Passkey an. Hast du keinen Zugriff mehr darauf, wende "
+"dich an %(contact)s."
+msgstr ""
+"Inicia sesión con tu clave de acceso. Si ya no tienes acceso a ella, "
+"contacta con %(contact)s."
+
+msgid ""
+"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
+"ignorieren."
+msgstr ""
+"Si no has solicitado una nueva contraseña, puedes ignorar este correo."
+
+#, python-format
+msgid "Zeitpunkt: %(time)s"
+msgstr "Fecha y hora: %(time)s"
+
+msgid "Warst du das nicht? Dann sichere dein Konto über diesen Link:"
+msgstr "¿No has sido tú? Entonces protege tu cuenta con este enlace:"
+
+#, python-format
+msgid ""
+"Damit werden alle Sitzungen deines Kontos beendet, die Änderung wenn möglich"
+" rückgängig gemacht und %(contact)s informiert. Setze danach ein neues "
+"Passwort."
+msgstr ""
+"Así se cierran todas las sesiones de tu cuenta, se deshace el cambio si es "
+"posible y se informa a %(contact)s. Después establece una nueva contraseña."
+
+msgid "Konto sichern"
+msgstr "Proteger la cuenta"
+
+#, python-format
+msgid ""
+"Dieser Link ist ungültig oder abgelaufen. Setze ein neues Passwort und wende"
+" dich an %(contact)s."
+msgstr ""
+"Este enlace no es válido o ha caducado. Establece una nueva contraseña y "
+"contacta con %(contact)s."
+
+msgid "Neues Passwort setzen"
+msgstr "Establecer nueva contraseña"
+
+msgid "Dein Konto ist gesichert:"
+msgstr "Tu cuenta está protegida:"
+
+#, python-format
+msgid ""
+"%(contact)s ist informiert. Setze jetzt ein neues Passwort und prüfe danach "
+"deine Login-Methoden."
+msgstr ""
+"Se ha informado a %(contact)s. Ahora establece una nueva contraseña y "
+"después revisa tus métodos de inicio de sesión."
+
+#, python-format
+msgid ""
+"Du hast eine Änderung an deiner Anmeldung nicht selbst gemacht? Dann beenden"
+" wir alle Sitzungen deines Kontos, machen die Änderung wenn möglich "
+"rückgängig und informieren %(contact)s."
+msgstr ""
+"¿No has hecho tú un cambio en tu inicio de sesión? Entonces cerramos todas "
+"las sesiones de tu cuenta, deshacemos el cambio si es posible e informamos a"
+" %(contact)s."
+
+msgid "Anmeldung & Sicherheit"
+msgstr "Inicio de sesión y seguridad"
+
+msgid ""
+"Mit einer Zwei-Faktor-Anmeldung braucht es zum Anmelden mehr als dein "
+"Passwort. So bleibt dein Konto geschützt, auch wenn jemand dein Passwort "
+"kennt."
+msgstr ""
+"Con la autenticación de dos factores, para iniciar sesión hace falta algo "
+"más que tu contraseña. Así tu cuenta sigue protegida aunque alguien conozca "
+"tu contraseña."
+
+msgid ""
+"Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Richte bitte "
+"eine Methode ein."
+msgstr ""
+"La autenticación de dos factores es obligatoria para tu cuenta. Configura un"
+" método."
+
+msgid "Um deine Anmeldung zu ändern, bestätige zuerst, dass du es bist."
+msgstr "Para cambiar tu inicio de sesión, confirma primero que eres tú."
+
+msgid "Die Anmeldung kann nicht im Namen von jemand anderem geändert werden."
+msgstr "El inicio de sesión no se puede cambiar en nombre de otra persona."
+
+msgid "Passkeys"
+msgstr "Claves de acceso"
+
+msgid ""
+"Mit einem Passkey meldest du dich ohne Passwort an, z.B. mit Fingerabdruck, "
+"Gesichtserkennung oder der PIN deines Geräts. Er kann nicht erraten oder auf"
+" einer gefälschten Seite abgefangen werden."
+msgstr ""
+"Con una clave de acceso inicias sesión sin contraseña, p. ej. con tu huella "
+"dactilar, el reconocimiento facial o el PIN de tu dispositivo. No se puede "
+"adivinar ni interceptar en un sitio web falso."
+
+msgid ""
+"Sobald du einen Passkey eingerichtet hast, kannst du dich nicht mehr nur mit"
+" deinem Passwort anmelden. Richte am besten auf jedem Gerät, mit dem du dich"
+" anmeldest, einen Passkey ein oder nutze die Synchronisation zwischen deinen"
+" Geräten."
+msgstr ""
+"En cuanto hayas configurado una clave de acceso, ya no podrás iniciar sesión"
+" solo con tu contraseña. Lo mejor es configurar una clave de acceso en cada "
+"dispositivo con el que inicias sesión o usar la sincronización entre tus "
+"dispositivos."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Hinzugefügt"
+msgstr "Añadida"
+
+msgid "Zuletzt verwendet"
+msgstr "Último uso"
+
+msgid "Entfernen"
+msgstr "Eliminar"
+
+msgid ""
+"Weitere Geräte: Meist wird dein Passkey automatisch auf deine anderen Geräte"
+" übertragen, z.B. mit dem iCloud-Schlüsselbund, dem Google-Passwortmanager "
+"oder deinem Passwortmanager. Sonst melde dich auf dem neuen Gerät mit „Mit "
+"Passkey anmelden“ an und scanne den QR-Code mit dem Handy, auf dem dein "
+"Passkey ist. Füge danach hier einen Passkey für das neue Gerät hinzu."
+msgstr ""
+"Otros dispositivos: normalmente tu clave de acceso se transfiere "
+"automáticamente a tus otros dispositivos, p. ej. con el llavero de iCloud, "
+"el Gestor de contraseñas de Google o tu gestor de contraseñas. Si no, en el "
+"nuevo dispositivo elige «Iniciar sesión con clave de acceso» y escanea el "
+"código QR con el móvil que tiene tu clave de acceso. Después añade aquí una "
+"clave de acceso para el nuevo dispositivo."
+
+msgid ""
+"Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Deine einzige "
+"Methode kannst du nur ersetzen: richte zuerst eine neue ein, dann kannst du "
+"die bisherige entfernen."
+msgstr ""
+"La autenticación de dos factores es obligatoria para tu cuenta. Solo puedes "
+"sustituir tu único método: configura primero uno nuevo y después podrás "
+"eliminar el anterior."
+
+msgid "Authenticator-App"
+msgstr "Aplicación de autenticación"
+
+msgid ""
+"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
+"Authenticator-App."
+msgstr ""
+"Configurada. Después de tu contraseña, te pedimos el código de tu aplicación"
+" de autenticación."
+
+msgid ""
+"Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
+"Passwortmanager erzeugt Codes, die du nach dem Passwort eingibst."
+msgstr ""
+"Una aplicación como Google Authenticator, Microsoft Authenticator o un "
+"gestor de contraseñas genera códigos que introduces después de tu "
+"contraseña."
+
+msgid "Authenticator-App einrichten"
+msgstr "Configurar aplicación de autenticación"
+
+msgid ""
+"Mit einem Backup-Code meldest du dich an, wenn du deine anderen Methoden "
+"nicht verwenden kannst. Jeder Code funktioniert nur einmal."
+msgstr ""
+"Con un código de respaldo inicias sesión si no puedes usar tus otros "
+"métodos. Cada código funciona solo una vez."
+
+msgid "Du hast noch keine Backup-Codes."
+msgstr "Aún no tienes códigos de respaldo."
+
+#, python-format
+msgid "Es bleibt noch %(count)s Code."
+msgid_plural "Es bleiben noch %(count)s Codes."
+msgstr[0] "Queda %(count)s código."
+msgstr[1] "Quedan %(count)s códigos."
+msgstr[2] "Quedan %(count)s códigos."
+
+msgid "Neue Backup-Codes erzeugen"
+msgstr "Crear nuevos códigos de respaldo"
+
+#, python-format
+msgid ""
+"Hast du keinen Zugriff mehr auf deine Methoden und keine Backup-Codes, wende"
+" dich an %(contact)s."
+msgstr ""
+"Si ya no tienes acceso a tus métodos y no tienes códigos de respaldo, "
+"contacta con %(contact)s."
+
+#, python-format
+msgid ""
+"Hast du keinen Zugriff mehr auf deine Methoden, wende dich an %(contact)s."
+msgstr "Si ya no tienes acceso a tus métodos, contacta con %(contact)s."
+
+msgid "Mit Passkey anmelden"
+msgstr "Iniciar sesión con clave de acceso"
+
+msgid "Dein Browser unterstützt keine Passkeys."
+msgstr "Tu navegador no admite claves de acceso."
+
+msgid "Passkey hinzufügen"
+msgstr "Añadir clave de acceso"
+
+msgid ""
+"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
+"es richtig eingetippt wurde."
+msgstr ""
+"Introduce tu nueva contraseña dos veces para que podamos comprobar que la "
+"has escrito correctamente."
+
+msgid ""
+"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
+"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
+"einrichten."
+msgstr ""
+"Tu cuenta tiene configurada una clave de acceso. Introduce además uno de tus"
+" códigos de respaldo. Después habrás iniciado sesión y podrás configurar una"
+" nueva clave de acceso."
+
+msgid "Neues Passwort:"
+msgstr "Nueva contraseña:"
+
+msgid "Passwort wiederholen:"
+msgstr "Repetir contraseña:"
+
+msgid "Backup-Code:"
+msgstr "Código de respaldo:"
+
+msgid "Mein Passwort ändern"
+msgstr "Cambiar mi contraseña"
+
+msgid ""
+"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
+" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
+msgstr ""
+"El enlace para restablecer tu contraseña no es válido, probablemente porque "
+"ya se ha usado. Vuelve a restablecer tu contraseña."
+
+msgid "Authenticator-App entfernen"
+msgstr "Eliminar la aplicación de autenticación"
+
+msgid "Passkey entfernen"
+msgstr "Eliminar la clave de acceso"
+
+msgid ""
+"Das ist deine letzte Methode: danach meldest du dich wieder nur mit deinem "
+"Passwort an, und deine Backup-Codes werden ungültig. Dein Konto ist dann "
+"weniger gut geschützt."
+msgstr ""
+"Este es tu último método: después volverás a iniciar sesión solo con tu "
+"contraseña y tus códigos de respaldo dejarán de ser válidos. Tu cuenta "
+"estará entonces menos protegida."
+
+msgid ""
+"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
+"Passwort an."
+msgstr ""
+"Esta es tu última clave de acceso: después volverás a iniciar sesión con tu "
+"contraseña."
+
+msgid "Setze dazu ein neues Passwort."
+msgstr "Para ello, establece una nueva contraseña."
+
+msgid ""
+"Entferne Methoden von Geräten, die du verloren, verkauft oder nicht mehr "
+"hast. Deine anderen Methoden bleiben."
+msgstr ""
+"Elimina los métodos de dispositivos que hayas perdido, vendido o que ya no "
+"tengas. Tus otros métodos se mantienen."
+
+msgid "Alle anderen Sitzungen deines Kontos werden beendet."
+msgstr "Se cerrarán todas las demás sesiones de tu cuenta."
+
+msgid "Scanne den QR-Code mit deiner Authenticator-App."
+msgstr "Escanea el código QR con tu aplicación de autenticación."
+
+msgid "Gib den 6-stelligen Code ein, den die App anzeigt."
+msgstr "Introduce el código de 6 dígitos que muestra la aplicación."
+
+msgid ""
+"Kannst du den QR-Code nicht scannen? Gib diesen Schlüssel in der App ein:"
+msgstr ""
+"¿No puedes escanear el código QR? Introduce esta clave en la aplicación:"
+
+msgid "Gib den Code aus deiner Authenticator-App oder einen Backup-Code ein."
+msgstr ""
+"Introduce el código de tu aplicación de autenticación o un código de "
+"respaldo."
+
+msgid "Gib einen deiner Backup-Codes ein."
+msgstr "Introduce uno de tus códigos de respaldo."
+
+msgid "Abbrechen und abmelden"
+msgstr "Cancelar y cerrar sesión"
+
+msgid "Die Authenticator-App ist eingerichtet."
+msgstr "La aplicación de autenticación está configurada."
+
+msgid ""
+"Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "
+"nochmals."
+msgstr ""
+"El código no es correcto. Comprueba la hora de tu dispositivo e inténtalo de"
+" nuevo."
+
+msgid ""
+"Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Richte zuerst "
+"eine neue Methode ein, dann kannst du diese entfernen."
+msgstr ""
+"La autenticación de dos factores es obligatoria para tu cuenta. Configura "
+"primero un método nuevo y después podrás eliminar este."
+
+#, python-brace-format
+msgid "{name} wurde entfernt. Alle anderen Sitzungen sind beendet."
+msgstr ""
+"Eliminación realizada: {name}. Se han cerrado todas las demás sesiones."
+
+msgid "Der Passkey"
+msgstr "La clave de acceso"
+
+msgid "Die Backup-Codes sind gespeichert. Jeder Code funktioniert nur einmal."
+msgstr ""
+"Los códigos de respaldo están guardados. Cada código funciona solo una vez."
+
+msgid "Alle Sitzungen beendet"
+msgstr "Todas las sesiones cerradas"
+
+msgid "Die neue Authenticator-App entfernt"
+msgstr "Nueva aplicación de autenticación eliminada"
+
+msgid "Den neuen Passkey entfernt"
+msgstr "Nueva clave de acceso eliminada"
+
+msgid "Die neuen Backup-Codes gelöscht"
+msgstr "Nuevos códigos de respaldo eliminados"
+
+#, python-brace-format
+msgid ""
+"E-Mail-Adresse nicht zurückgesetzt: {email} wird von einem anderen Konto "
+"verwendet"
+msgstr "Dirección de correo no restablecida: {email} la usa otra cuenta"
+
+#, python-brace-format
+msgid "E-Mail-Adresse zurückgesetzt auf {email}"
+msgstr "Dirección de correo restablecida a {email}"
+
+msgid "Passkeys sind nicht aktiviert."
+msgstr "Las claves de acceso no están activadas."
+
+msgid "Dein Konto ist deaktiviert."
+msgstr "Tu cuenta está desactivada."
+
+msgid ""
+"Deine Mail-Adresse ist nicht bestätigt. Bitte bestätige sie per Klick auf "
+"den Link in der E-Mail, die wir gerade verschickt haben (schaue auch im "
+"Spam-Ordner nach)."
+msgstr ""
+"Tu dirección de correo electrónico no está confirmada. Confírmala haciendo "
+"clic en el enlace del correo que acabamos de enviarte (revisa también la "
+"carpeta de spam)."
+
+msgid "Dieser Passkey gehört zu einem anderen Konto."
+msgstr "Esta clave de acceso pertenece a otra cuenta."
+
+msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
+msgstr "Confirma primero que eres tú: vuelve a cargar la página."
+
+msgid ""
+"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
+"lösche Passkeys, auf die du keinen Zugriff mehr hast."
+msgstr ""
+"Tu nueva contraseña está establecida. Ahora configura una nueva clave de "
+"acceso y elimina las claves de acceso a las que ya no tengas acceso."
+
+#, python-brace-format
+msgid ""
+"Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
+msgid_plural ""
+"Du hast dich mit einem Backup-Code angemeldet. Es bleiben noch {count} "
+"Codes."
+msgstr[0] ""
+"Has iniciado sesión con un código de respaldo. Queda {count} código."
+msgstr[1] ""
+"Has iniciado sesión con un código de respaldo. Quedan {count} códigos."
+msgstr[2] ""
+"Has iniciado sesión con un código de respaldo. Quedan {count} códigos."
+
+msgid "Der Code stimmt nicht."
+msgstr "El código no es correcto."
+
+msgid "Das Passwort stimmt nicht."
+msgstr "La contraseña no es correcta."

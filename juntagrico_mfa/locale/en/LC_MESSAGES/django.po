@@ -1,0 +1,643 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: juntagrico-mfa\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 15:38-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Zwei-Faktor-Anmeldung"
+msgstr "Two-factor authentication"
+
+#, python-brace-format
+msgid ""
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
+"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
+msgstr ""
+"A passkey is set up for your account. Log in with the passkey. If you no "
+"longer have access to it, contact {contact}."
+
+msgid "Bitte warte einen Moment vor dem nächsten Versuch."
+msgstr "Please wait a moment before trying again."
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Passwort"
+msgstr "Password"
+
+msgid "Ich habe die Backup-Codes an einem sicheren Ort gespeichert."
+msgstr "I have saved the backup codes in a safe place."
+
+msgid "Backup-Code"
+msgstr "Backup code"
+
+msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
+msgstr "Too many wrong attempts. Please try again later."
+
+msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
+msgstr "This backup code is invalid or has already been used."
+
+msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
+msgstr "An authenticator app was set up for your account."
+
+msgid "Die Authenticator-App wurde von deinem Konto entfernt."
+msgstr "The authenticator app was removed from your account."
+
+msgid "Ein Passkey wurde zu deinem Konto hinzugefügt."
+msgstr "A passkey was added to your account."
+
+msgid "Ein Passkey wurde von deinem Konto gelöscht."
+msgstr "A passkey was deleted from your account."
+
+msgid ""
+"Für dein Konto wurden neue Backup-Codes erstellt. Die bisherigen sind "
+"ungültig."
+msgstr ""
+"New backup codes were created for your account. The previous ones are "
+"invalid."
+
+msgid "Jemand hat sich mit einem deiner Backup-Codes angemeldet."
+msgstr "Someone logged in with one of your backup codes."
+
+msgid ""
+"Die Zwei-Faktor-Anmeldung wurde ausgeschaltet und ein neues Passwort "
+"gesetzt."
+msgstr "Two-factor authentication was turned off and a new password was set."
+
+msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
+msgstr "The email address of your account was changed."
+
+msgid "Neues Passwort angefordert"
+msgstr "New password requested"
+
+msgid "Änderung an deiner Anmeldung"
+msgstr "Change to your login"
+
+msgid "Unbekannte Änderung an einer Anmeldung"
+msgstr "Unknown change to a login"
+
+msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
+msgstr "Your session was ended. Please log in again."
+
+msgid ""
+"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
+"vorgeschrieben."
+msgstr ""
+"Please set up two-factor authentication first. It is mandatory for your "
+"account."
+
+msgid "Backup-Codes"
+msgstr "Backup codes"
+
+msgid "Sitzungs-Generation"
+msgstr "Session generation"
+
+msgid "Sitzungs-Generationen"
+msgstr "Session generations"
+
+msgid "Bitte bestätige zuerst, dass du es bist."
+msgstr "Please confirm that it is you first."
+
+msgid ""
+"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
+"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
+msgstr ""
+"With a passkey, you only need your password together with a backup code, in "
+"case you no longer have access to your passkeys."
+
+msgid ""
+"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
+msgstr "Your password is no longer used as long as you have a passkey."
+
+msgid "Eingerichtet."
+msgstr "Set up."
+
+msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
+msgstr "Not set up yet. Protect your account, e.g. with a passkey."
+
+msgid "Login-Methoden verwalten"
+msgstr "Manage login methods"
+
+msgid ""
+"Mit einem Backup-Code kommst du in dein Konto, wenn du deine anderen "
+"Methoden nicht verwenden kannst:"
+msgstr ""
+"With a backup code you can get into your account if you can't use your other"
+" methods:"
+
+msgid ""
+"Bei der Anmeldung anstelle des Codes aus der Authenticator-App, z.B. wenn du"
+" dein Handy verloren hast."
+msgstr ""
+"When logging in, instead of the code from the authenticator app, e.g. if you"
+" lost your phone."
+
+msgid ""
+"Zusammen mit deinem Passwort, wenn du keinen Zugriff mehr auf deine Passkeys"
+" hast. Danach kannst du einen neuen Passkey einrichten."
+msgstr ""
+"Together with your password, if you no longer have access to your passkeys. "
+"Afterwards you can set up a new passkey."
+
+msgid ""
+"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
+"Passwort vergessen hast."
+msgstr ""
+"When resetting your password via the link by email, if you forgot your "
+"password."
+
+msgid "Bei der Anmeldung nach deinem Passwort."
+msgstr "When logging in, after your password."
+
+msgid ""
+"Jeder Code funktioniert nur einmal. Erzeuge neue Codes, bevor sie dir "
+"ausgehen."
+msgstr "Each code works only once. Create new codes before you run out."
+
+msgid ""
+"Speichere diese Codes an einem sicheren Ort, z.B. in deinem Passwortmanager,"
+" oder drucke sie aus. Sie werden nur jetzt angezeigt. Jeder Code "
+"funktioniert nur einmal."
+msgstr ""
+"Save these codes in a safe place, e.g. in your password manager, or print "
+"them. They are only shown now. Each code works only once."
+
+msgid "Deine bisherigen Backup-Codes werden ungültig."
+msgstr "Your previous backup codes become invalid."
+
+msgid "Backup-Codes aktivieren"
+msgstr "Activate backup codes"
+
+msgid "Drucken"
+msgstr "Print"
+
+msgid "Abbrechen"
+msgstr "Cancel"
+
+msgid "Neue Codes ersetzen deine bisherigen."
+msgstr "New codes replace your previous ones."
+
+msgid "Backup-Codes erzeugen"
+msgstr "Create backup codes"
+
+msgid "Zurück"
+msgstr "Back"
+
+msgid "Bestätige, dass du es bist"
+msgstr "Confirm that it is you"
+
+msgid ""
+"Änderungen an deiner Anmeldung musst du zuerst bestätigen. So kann niemand "
+"sie ändern, der nur Zugriff auf deine offene Sitzung hat."
+msgstr ""
+"You must confirm changes to your login first. This way nobody who only has "
+"access to your open session can change it."
+
+msgid "Gib den Code aus deiner Authenticator-App ein."
+msgstr "Enter the code from your authenticator app."
+
+msgid "Gib dein Passwort ein."
+msgstr "Enter your password."
+
+msgid "Bestätigen"
+msgstr "Confirm"
+
+msgid "Oder bestätige mit deinem Passkey:"
+msgstr "Or confirm with your passkey:"
+
+msgid "Mit Passkey bestätigen"
+msgstr "Confirm with passkey"
+
+msgid ""
+"Schütze dein Konto mit einer Zwei-Faktor-Anmeldung, z.B. mit einem Passkey."
+msgstr ""
+"Protect your account with two-factor authentication, e.g. with a passkey."
+
+msgid "Jetzt einrichten"
+msgstr "Set up now"
+
+msgid "Später"
+msgstr "Later"
+
+#, python-format
+msgid ""
+"%(name)s (%(email)s) hat gemeldet, eine Änderung an der Anmeldung nicht "
+"selbst gemacht zu haben."
+msgstr ""
+"%(name)s (%(email)s) reported that they did not make a change to their login"
+" themselves."
+
+msgid "Änderung"
+msgstr "Change"
+
+msgid "Gemeldet"
+msgstr "Reported"
+
+msgid "Erledigt"
+msgstr "Done"
+
+msgid "Bitte prüfe das Konto und nimm mit der Person Kontakt auf."
+msgstr "Please check the account and get in touch with the person."
+
+#, python-format
+msgid ""
+"Du hast ein neues Passwort für \"%(c_organisation_name)s\" angefordert. Für "
+"dein Konto ist ein Passkey eingerichtet, der das Passwort ersetzt. Deshalb "
+"kann das Passwort nicht zurückgesetzt werden."
+msgstr ""
+"You requested a new password for \"%(c_organisation_name)s\". A passkey that"
+" replaces the password is set up for your account. Therefore the password "
+"can't be reset."
+
+#, python-format
+msgid ""
+"Melde dich mit deinem Passkey an. Hast du keinen Zugriff mehr darauf, wende "
+"dich an %(contact)s."
+msgstr ""
+"Log in with your passkey. If you no longer have access to it, contact "
+"%(contact)s."
+
+msgid ""
+"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
+"ignorieren."
+msgstr "If you did not request a new password, you can ignore this email."
+
+#, python-format
+msgid "Zeitpunkt: %(time)s"
+msgstr "Time: %(time)s"
+
+msgid "Warst du das nicht? Dann sichere dein Konto über diesen Link:"
+msgstr "Wasn't it you? Then secure your account with this link:"
+
+#, python-format
+msgid ""
+"Damit werden alle Sitzungen deines Kontos beendet, die Änderung wenn möglich"
+" rückgängig gemacht und %(contact)s informiert. Setze danach ein neues "
+"Passwort."
+msgstr ""
+"This ends all sessions of your account, undoes the change if possible and "
+"informs %(contact)s. Then set a new password."
+
+msgid "Konto sichern"
+msgstr "Secure account"
+
+#, python-format
+msgid ""
+"Dieser Link ist ungültig oder abgelaufen. Setze ein neues Passwort und wende"
+" dich an %(contact)s."
+msgstr ""
+"This link is invalid or has expired. Set a new password and contact "
+"%(contact)s."
+
+msgid "Neues Passwort setzen"
+msgstr "Set new password"
+
+msgid "Dein Konto ist gesichert:"
+msgstr "Your account is secured:"
+
+#, python-format
+msgid ""
+"%(contact)s ist informiert. Setze jetzt ein neues Passwort und prüfe danach "
+"deine Login-Methoden."
+msgstr ""
+"%(contact)s has been informed. Now set a new password and then check your "
+"login methods."
+
+#, python-format
+msgid ""
+"Du hast eine Änderung an deiner Anmeldung nicht selbst gemacht? Dann beenden"
+" wir alle Sitzungen deines Kontos, machen die Änderung wenn möglich "
+"rückgängig und informieren %(contact)s."
+msgstr ""
+"You did not make a change to your login yourself? Then we end all sessions "
+"of your account, undo the change if possible and inform %(contact)s."
+
+msgid "Anmeldung & Sicherheit"
+msgstr "Login & security"
+
+msgid ""
+"Mit einer Zwei-Faktor-Anmeldung braucht es zum Anmelden mehr als dein "
+"Passwort. So bleibt dein Konto geschützt, auch wenn jemand dein Passwort "
+"kennt."
+msgstr ""
+"With two-factor authentication, logging in takes more than your password. "
+"This keeps your account protected even if someone knows your password."
+
+msgid ""
+"Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Richte bitte "
+"eine Methode ein."
+msgstr ""
+"Two-factor authentication is mandatory for your account. Please set up a "
+"method."
+
+msgid "Um deine Anmeldung zu ändern, bestätige zuerst, dass du es bist."
+msgstr "To change your login, first confirm that it is you."
+
+msgid "Die Anmeldung kann nicht im Namen von jemand anderem geändert werden."
+msgstr "The login can't be changed on behalf of someone else."
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid ""
+"Mit einem Passkey meldest du dich ohne Passwort an, z.B. mit Fingerabdruck, "
+"Gesichtserkennung oder der PIN deines Geräts. Er kann nicht erraten oder auf"
+" einer gefälschten Seite abgefangen werden."
+msgstr ""
+"With a passkey you log in without a password, e.g. with your fingerprint, "
+"face recognition or the PIN of your device. It can't be guessed or "
+"intercepted on a fake website."
+
+msgid ""
+"Sobald du einen Passkey eingerichtet hast, kannst du dich nicht mehr nur mit"
+" deinem Passwort anmelden. Richte am besten auf jedem Gerät, mit dem du dich"
+" anmeldest, einen Passkey ein oder nutze die Synchronisation zwischen deinen"
+" Geräten."
+msgstr ""
+"As soon as you have set up a passkey, you can no longer log in with only "
+"your password. Ideally, set up a passkey on every device you log in with, or"
+" use the sync between your devices."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Hinzugefügt"
+msgstr "Added"
+
+msgid "Zuletzt verwendet"
+msgstr "Last used"
+
+msgid "Entfernen"
+msgstr "Remove"
+
+msgid ""
+"Weitere Geräte: Meist wird dein Passkey automatisch auf deine anderen Geräte"
+" übertragen, z.B. mit dem iCloud-Schlüsselbund, dem Google-Passwortmanager "
+"oder deinem Passwortmanager. Sonst melde dich auf dem neuen Gerät mit „Mit "
+"Passkey anmelden“ an und scanne den QR-Code mit dem Handy, auf dem dein "
+"Passkey ist. Füge danach hier einen Passkey für das neue Gerät hinzu."
+msgstr ""
+"Other devices: Usually your passkey is transferred to your other devices "
+"automatically, e.g. with iCloud Keychain, Google Password Manager or your "
+"password manager. Otherwise, on the new device choose “Log in with passkey” "
+"and scan the QR code with the phone that has your passkey. Then add a "
+"passkey for the new device here."
+
+msgid ""
+"Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Deine einzige "
+"Methode kannst du nur ersetzen: richte zuerst eine neue ein, dann kannst du "
+"die bisherige entfernen."
+msgstr ""
+"Two-factor authentication is mandatory for your account. You can only "
+"replace your only method: first set up a new one, then you can remove the "
+"previous one."
+
+msgid "Authenticator-App"
+msgstr "Authenticator app"
+
+msgid ""
+"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
+"Authenticator-App."
+msgstr ""
+"Set up. After your password, we ask for the code from your authenticator "
+"app."
+
+msgid ""
+"Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
+"Passwortmanager erzeugt Codes, die du nach dem Passwort eingibst."
+msgstr ""
+"An app like Google Authenticator, Microsoft Authenticator or a password "
+"manager creates codes that you enter after your password."
+
+msgid "Authenticator-App einrichten"
+msgstr "Set up authenticator app"
+
+msgid ""
+"Mit einem Backup-Code meldest du dich an, wenn du deine anderen Methoden "
+"nicht verwenden kannst. Jeder Code funktioniert nur einmal."
+msgstr ""
+"With a backup code you log in if you can't use your other methods. Each code"
+" works only once."
+
+msgid "Du hast noch keine Backup-Codes."
+msgstr "You don't have any backup codes yet."
+
+#, python-format
+msgid "Es bleibt noch %(count)s Code."
+msgid_plural "Es bleiben noch %(count)s Codes."
+msgstr[0] "%(count)s code left."
+msgstr[1] "%(count)s codes left."
+
+msgid "Neue Backup-Codes erzeugen"
+msgstr "Create new backup codes"
+
+#, python-format
+msgid ""
+"Hast du keinen Zugriff mehr auf deine Methoden und keine Backup-Codes, wende"
+" dich an %(contact)s."
+msgstr ""
+"If you no longer have access to your methods and have no backup codes, "
+"contact %(contact)s."
+
+#, python-format
+msgid ""
+"Hast du keinen Zugriff mehr auf deine Methoden, wende dich an %(contact)s."
+msgstr "If you no longer have access to your methods, contact %(contact)s."
+
+msgid "Mit Passkey anmelden"
+msgstr "Log in with passkey"
+
+msgid "Dein Browser unterstützt keine Passkeys."
+msgstr "Your browser doesn't support passkeys."
+
+msgid "Passkey hinzufügen"
+msgstr "Add passkey"
+
+msgid ""
+"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
+"es richtig eingetippt wurde."
+msgstr ""
+"Please enter your new password twice so we can check that it was typed "
+"correctly."
+
+msgid ""
+"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
+"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
+"einrichten."
+msgstr ""
+"A passkey is set up for your account. Also enter one of your backup codes. "
+"Then you are logged in and can set up a new passkey."
+
+msgid "Neues Passwort:"
+msgstr "New password:"
+
+msgid "Passwort wiederholen:"
+msgstr "Repeat password:"
+
+msgid "Backup-Code:"
+msgstr "Backup code:"
+
+msgid "Mein Passwort ändern"
+msgstr "Change my password"
+
+msgid ""
+"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
+" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
+msgstr ""
+"The link to reset your password is invalid, probably because it has already "
+"been used. Please reset your password again."
+
+msgid "Authenticator-App entfernen"
+msgstr "Remove authenticator app"
+
+msgid "Passkey entfernen"
+msgstr "Remove passkey"
+
+msgid ""
+"Das ist deine letzte Methode: danach meldest du dich wieder nur mit deinem "
+"Passwort an, und deine Backup-Codes werden ungültig. Dein Konto ist dann "
+"weniger gut geschützt."
+msgstr ""
+"This is your last method: afterwards you log in with only your password "
+"again, and your backup codes become invalid. Your account is then less well "
+"protected."
+
+msgid ""
+"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
+"Passwort an."
+msgstr ""
+"This is your last passkey: afterwards you log in with your password again."
+
+msgid "Setze dazu ein neues Passwort."
+msgstr "To do so, set a new password."
+
+msgid ""
+"Entferne Methoden von Geräten, die du verloren, verkauft oder nicht mehr "
+"hast. Deine anderen Methoden bleiben."
+msgstr ""
+"Remove methods of devices that you lost, sold or no longer have. Your other "
+"methods remain."
+
+msgid "Alle anderen Sitzungen deines Kontos werden beendet."
+msgstr "All other sessions of your account will be ended."
+
+msgid "Scanne den QR-Code mit deiner Authenticator-App."
+msgstr "Scan the QR code with your authenticator app."
+
+msgid "Gib den 6-stelligen Code ein, den die App anzeigt."
+msgstr "Enter the 6-digit code that the app shows."
+
+msgid ""
+"Kannst du den QR-Code nicht scannen? Gib diesen Schlüssel in der App ein:"
+msgstr "Can't scan the QR code? Enter this key in the app:"
+
+msgid "Gib den Code aus deiner Authenticator-App oder einen Backup-Code ein."
+msgstr "Enter the code from your authenticator app or a backup code."
+
+msgid "Gib einen deiner Backup-Codes ein."
+msgstr "Enter one of your backup codes."
+
+msgid "Abbrechen und abmelden"
+msgstr "Cancel and log out"
+
+msgid "Die Authenticator-App ist eingerichtet."
+msgstr "The authenticator app is set up."
+
+msgid ""
+"Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "
+"nochmals."
+msgstr "The code is wrong. Check the time of your device and try again."
+
+msgid ""
+"Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Richte zuerst "
+"eine neue Methode ein, dann kannst du diese entfernen."
+msgstr ""
+"Two-factor authentication is mandatory for your account. First set up a new "
+"method, then you can remove this one."
+
+#, python-brace-format
+msgid "{name} wurde entfernt. Alle anderen Sitzungen sind beendet."
+msgstr "{name} was removed. All other sessions have been ended."
+
+msgid "Der Passkey"
+msgstr "The passkey"
+
+msgid "Die Backup-Codes sind gespeichert. Jeder Code funktioniert nur einmal."
+msgstr "The backup codes are saved. Each code works only once."
+
+msgid "Alle Sitzungen beendet"
+msgstr "Ended all sessions"
+
+msgid "Die neue Authenticator-App entfernt"
+msgstr "Removed the new authenticator app"
+
+msgid "Den neuen Passkey entfernt"
+msgstr "Removed the new passkey"
+
+msgid "Die neuen Backup-Codes gelöscht"
+msgstr "Deleted the new backup codes"
+
+#, python-brace-format
+msgid ""
+"E-Mail-Adresse nicht zurückgesetzt: {email} wird von einem anderen Konto "
+"verwendet"
+msgstr "Email address not reset: {email} is used by another account"
+
+#, python-brace-format
+msgid "E-Mail-Adresse zurückgesetzt auf {email}"
+msgstr "Email address reset to {email}"
+
+msgid "Passkeys sind nicht aktiviert."
+msgstr "Passkeys are not enabled."
+
+msgid "Dein Konto ist deaktiviert."
+msgstr "Your account is deactivated."
+
+msgid ""
+"Deine Mail-Adresse ist nicht bestätigt. Bitte bestätige sie per Klick auf "
+"den Link in der E-Mail, die wir gerade verschickt haben (schaue auch im "
+"Spam-Ordner nach)."
+msgstr ""
+"Your email address is not confirmed. Please confirm it by clicking the link "
+"in the email we just sent (also check your spam folder)."
+
+msgid "Dieser Passkey gehört zu einem anderen Konto."
+msgstr "This passkey belongs to another account."
+
+msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
+msgstr "Please confirm that it is you first: reload the page."
+
+msgid ""
+"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
+"lösche Passkeys, auf die du keinen Zugriff mehr hast."
+msgstr ""
+"Your new password is set. Now set up a new passkey and delete passkeys you "
+"no longer have access to."
+
+#, python-brace-format
+msgid ""
+"Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
+msgid_plural ""
+"Du hast dich mit einem Backup-Code angemeldet. Es bleiben noch {count} "
+"Codes."
+msgstr[0] "You logged in with a backup code. {count} code left."
+msgstr[1] "You logged in with a backup code. {count} codes left."
+
+msgid "Der Code stimmt nicht."
+msgstr "The code is wrong."
+
+msgid "Das Passwort stimmt nicht."
+msgstr "The password is wrong."
