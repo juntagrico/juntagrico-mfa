@@ -13,7 +13,7 @@ from django.utils.http import urlsafe_base64_encode
 from juntagrico_mfa.backends import PasskeyBackend
 from juntagrico_mfa.models import BackupCode, BackupCodeDevice, normalize_code
 
-from . import PASSWORD, MfaTestCase
+from . import NEW_PASSWORDS, PASSWORD, MfaTestCase, mfa_settings
 
 NEW_PASSWORD = 'New-Mfa-Test-Password-2026'
 
@@ -95,11 +95,13 @@ class SecurityEmailTests(MfaTestCase):
         device = TOTPDevice.objects.get(user=self.member.user)
         self.client.post(reverse('mfa-totp-setup'), {'code': self.totp_code(device)})
         self.assertNotice('Authenticator-App wurde für dein Konto eingerichtet')
-        self.client.post(reverse('mfa-totp-delete'))
-        self.assertNotice('Authenticator-App wurde von deinem Konto entfernt')
+        self.client.post(reverse('mfa-totp-delete'), NEW_PASSWORDS)
+        # the last method
+        self.assertNotice('Zwei-Faktor-Anmeldung wurde ausgeschaltet')
 
     def test_passkey_removed(self):
         passkey = self.create_passkey(self.member, name='Laptop')
+        self.create_passkey(self.member, name='Phone')
         self.assertPost(reverse('mfa-passkey-delete', args=[passkey.pk]), code=302)
         self.assertNotice('Laptop')
 
@@ -127,15 +129,15 @@ class SecurityEmailTests(MfaTestCase):
         self.verify(codes[0])
         self.assertNotice('mit einem deiner Backup-Codes angemeldet')
 
-    @override_settings(JUNTAGRICO_MFA={'security_emails': False})
+    @mfa_settings({'security_emails': False})
     def test_disabled(self):
         passkey = self.create_passkey(self.member)
-        self.assertPost(reverse('mfa-passkey-delete', args=[passkey.pk]), code=302)
+        self.assertPost(reverse('mfa-passkey-delete', args=[passkey.pk]), NEW_PASSWORDS, code=302)
         self.assertEqual(len(mail.outbox), 0)
 
     @override_settings(CONTACTS={'technical': 'it@example.org', 'for_members': 'members@example.org'})
     def test_contact(self):
         passkey = self.create_passkey(self.member)
-        self.assertPost(reverse('mfa-passkey-delete', args=[passkey.pk]), code=302)
+        self.assertPost(reverse('mfa-passkey-delete', args=[passkey.pk]), NEW_PASSWORDS, code=302)
         self.assertIn('it@example.org', mail.outbox[0].body)
 

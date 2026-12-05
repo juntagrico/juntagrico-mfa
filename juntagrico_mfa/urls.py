@@ -4,7 +4,7 @@ Include before juntagrico.urls: the password reset replaces the one of juntagric
 from django.urls import include, path
 from django.views.i18n import JavaScriptCatalog
 
-from juntagrico_mfa.views import manage, passkeys, reset, verify
+from juntagrico_mfa.views import manage, notme, passkeys, reset, verify
 
 # The WebAuthn ceremonies. The namespace must be otp_webauthn: the template tags of django-otp-webauthn reverse it.
 passkey_urlpatterns = ([
@@ -22,6 +22,8 @@ passkey_urlpatterns = ([
 urlpatterns = [
     path('mfa/passkeys/', include(passkey_urlpatterns)),
     path('mfa/verify/', verify.verify, name='mfa-verify'),
+    path('mfa/not-me/<str:token>/', notme.not_me, name='mfa-not-me'),
+    path('my/mfa/confirm/', verify.confirm, name='mfa-confirm'),
     path('my/mfa/', manage.overview, name='mfa'),
     path('my/mfa/app/', manage.totp_setup, name='mfa-totp-setup'),
     path('my/mfa/app/delete/', manage.totp_delete, name='mfa-totp-delete'),

@@ -8,7 +8,11 @@
 Zeitpunkt: {{ time }}
 {% endblocktrans %}
 
+{% trans "Warst du das nicht? Dann sichere dein Konto über diesen Link:" %}
+{{ server_url }}{{ not_me_url }}
+
 {% blocktrans trimmed %}
-Warst du das nicht? Dann ändere sofort dein Passwort und wende dich an {{ contact }}.
+Damit werden alle Sitzungen deines Kontos beendet, die Änderung wenn möglich rückgängig gemacht und {{ contact }} informiert.
+Setze danach ein neues Passwort.
 {% endblocktrans %}
 {% endblock %}

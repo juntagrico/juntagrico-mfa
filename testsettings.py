@@ -127,4 +127,7 @@ OTP_WEBAUTHN_ALLOWED_ORIGINS = ['http://localhost:8000']
 AXES_FAILURE_LIMIT = 5
 
 # juntagrico-mfa: all settings, see README
-JUNTAGRICO_MFA = {}
+# the tests set who must use a method (the defaults: admins and coordinators)
+JUNTAGRICO_MFA = {
+    'required_for': {'superusers': False, 'staff': False, 'permissions': False, 'area_coordinators': False},
+}

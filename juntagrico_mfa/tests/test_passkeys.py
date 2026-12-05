@@ -5,7 +5,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.exceptions import PermissionDenied
-from django.test import RequestFactory, override_settings
+from django.test import RequestFactory
 from django.urls import reverse
 from django_otp_webauthn.models import WebAuthnCredential
 from juntagrico.entity.member import Member
@@ -13,7 +13,7 @@ from juntagrico.entity.member import Member
 from juntagrico_mfa.backends import PasskeyBackend
 from juntagrico_mfa.helpers import PasskeyHelper
 
-from . import PASSWORD, MfaTestCase, SoftAuthenticator, b64encode
+from . import PASSWORD, MfaTestCase, SoftAuthenticator, b64encode, mfa_settings
 
 
 class PasskeyLoginTests(MfaTestCase):
@@ -104,7 +104,7 @@ class PasskeyLoginTests(MfaTestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertTrue(self.is_verified())
 
-    @override_settings(JUNTAGRICO_MFA={'passkey': False})
+    @mfa_settings({'passkey': False})
     def test_disabled(self):
         response = self.client.get(reverse('login'))
         self.assertNotContains(response, 'passkey')
@@ -212,14 +212,16 @@ class PasskeyManagementTests(MfaTestCase):
 
     def test_delete(self):
         own = self.create_passkey(self.member)
+        self.create_passkey(self.member, name='Spare')
         other = self.create_passkey(self.member2)
         # only own passkeys
         self.assertPost(reverse('mfa-passkey-delete', args=[other.pk]), code=404)
         self.assertTrue(WebAuthnCredential.objects.filter(pk=other.pk).exists())
+        # confirmation page first
+        self.assertContains(self.assertGet(reverse('mfa-passkey-delete', args=[own.pk])), 'Test passkey')
+        self.assertTrue(WebAuthnCredential.objects.filter(pk=own.pk).exists())
         self.assertPost(reverse('mfa-passkey-delete', args=[own.pk]), code=302)
         self.assertFalse(WebAuthnCredential.objects.filter(pk=own.pk).exists())
-        # POST only
-        self.assertGet(reverse('mfa-passkey-delete', args=[other.pk]), code=405)
 
     def test_no_delete_while_impersonating(self):
         passkey = self.create_passkey(self.member)

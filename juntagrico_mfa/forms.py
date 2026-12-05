@@ -17,6 +17,24 @@ class CodeForm(forms.Form):
     )
 
 
+class PasswordConfirmForm(forms.Form):
+    password = forms.CharField(
+        label=_('Passwort'),
+        strip=False,
+        widget=forms.PasswordInput(attrs={'autocomplete': 'current-password', 'autofocus': True,
+                                          'class': 'form-control'}),
+    )
+
+
+class NewPasswordForm(SetPasswordForm):
+    """Back to the password: the member sets a new one (the old one may be weak or forgotten)"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
+
 class BackupCodesConfirmForm(forms.Form):
     saved = forms.BooleanField(
         label=_('Ich habe die Backup-Codes an einem sicheren Ort gespeichert.'),

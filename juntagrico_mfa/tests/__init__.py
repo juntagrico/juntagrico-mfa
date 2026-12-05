@@ -1,4 +1,5 @@
 import hashlib
+import time
 import json
 import os
 from base64 import urlsafe_b64encode
@@ -7,6 +8,7 @@ from unittest.mock import patch
 import cbor2
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
+from django.test import override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django_otp import DEVICE_ID_SESSION_KEY, devices_for_user
@@ -15,10 +17,19 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_otp_webauthn.models import WebAuthnCredential
 from juntagrico.tests import JuntagricoTestCase
 
+from juntagrico_mfa import reauth
 from juntagrico_mfa.helpers import PasskeyHelper
 from juntagrico_mfa.models import BackupCodeDevice, generate_code
 
 PASSWORD = 'Mfa-Test-Password-2026'
+NEW_PASSWORD = 'Mfa-New-Password-2026'
+NEW_PASSWORDS = {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD}
+NOBODY = {'superusers': False, 'staff': False, 'permissions': False, 'groups': [], 'area_coordinators': False}
+
+
+def mfa_settings(settings):
+    """Settings of juntagrico-mfa for a test. Nobody must use a method, unless the test sets required_for."""
+    return override_settings(JUNTAGRICO_MFA={'required_for': NOBODY, **settings})
 
 
 class MfaTestCase(JuntagricoTestCase):
@@ -65,15 +76,22 @@ class MfaTestCase(JuntagricoTestCase):
 
     BACKEND = 'juntagrico.util.auth.AuthenticateWithEmail'
 
-    def login(self, member, verified=True):
-        """Log in like force_login (with the backend of juntagrico, not the first one of the settings, e.g. axes)"""
+    def login(self, member, verified=True, fresh=True):
+        """
+        Log in like force_login (with the backend of juntagrico, not the first one of the settings, e.g. axes).
+        verified: with the second factor, fresh: confirmed for changes of the login.
+        """
         self.client.force_login(member.user, backend=self.BACKEND)
+        session = self.client.session
         if verified:
             device = next(devices_for_user(member.user), None)
             if device is not None:
-                session = self.client.session
                 session[DEVICE_ID_SESSION_KEY] = device.persistent_id
-                session.save()
+        if fresh:
+            session[reauth.SESSION_KEY] = {'at': time.time(), 'factor': verified}
+        else:
+            session.pop(reauth.SESSION_KEY, None)
+        session.save()
 
     def assertGet(self, url, code=200, member=None, data=None):
         self.login(member or self.default_member)

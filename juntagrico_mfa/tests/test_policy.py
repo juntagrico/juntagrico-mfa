@@ -1,12 +1,13 @@
 from django.contrib.auth.models import Group, Permission
 from django.test import override_settings
 from django.urls import reverse
+from juntagrico.entity.jobs import ActivityArea, AreaCoordinator
 
-from . import MfaTestCase
+from . import NOBODY, MfaTestCase, mfa_settings
 
 
 def required(**required_for):
-    return override_settings(JUNTAGRICO_MFA={'required_for': required_for})
+    return mfa_settings({'required_for': {**NOBODY, **required_for}})
 
 
 class RequiredTests(MfaTestCase):
@@ -17,8 +18,22 @@ class RequiredTests(MfaTestCase):
     def assertNotRequired(self, member):
         self.assertGet(reverse('home'), member=member)
 
-    def test_default_not_required(self):
+    def test_not_required(self):
+        # testsettings: nobody
         self.assertNotRequired(self.admin)
+
+    @override_settings(JUNTAGRICO_MFA={})
+    def test_default_admins(self):
+        # admins see the addresses of all members
+        self.assertSetupRequired(self.admin)
+
+    @required(area_coordinators=True)
+    def test_area_coordinators(self):
+        area = ActivityArea.objects.create(name='Garten')
+        AreaCoordinator.objects.create(area=area, member=self.member2, can_view_member=False)
+        self.assertNotRequired(self.member2)
+        AreaCoordinator.objects.filter(member=self.member2).update(can_view_member=True)
+        self.assertSetupRequired(self.member2)
 
     @required(superusers=True)
     def test_superusers(self):
@@ -80,7 +95,7 @@ class RequiredTests(MfaTestCase):
         self.client.get(reverse('impersonate-start', args=[self.member.user.pk]))
         self.assertEqual(self.client.get(reverse('home')).status_code, 200)
 
-    @override_settings(JUNTAGRICO_MFA={'totp': False, 'passkey': False, 'required_for': {'superusers': True}})
+    @mfa_settings({'totp': False, 'passkey': False, 'required_for': {'superusers': True}})
     def test_no_method_enabled(self):
         self.assertNotRequired(self.admin)
 
@@ -116,7 +131,7 @@ class InvitationTests(MfaTestCase):
         self.create_totp(self.member)
         self.assertNotContains(self.assertGet(reverse('home')), 'mfa-invitation')
 
-    @override_settings(JUNTAGRICO_MFA={'invitation': False})
+    @mfa_settings({'invitation': False})
     def test_invitation_disabled(self):
         self.assertNotContains(self.assertGet(reverse('home')), 'mfa-invitation')
 
@@ -144,7 +159,7 @@ class MembershipPageTests(MfaTestCase):
         response = self.assertGet(reverse('mfa'))
         self.assertEqual(response.wsgi_request.active_menu, 'membership')
 
-    @override_settings(JUNTAGRICO_MFA={'totp': False, 'passkey': False})
+    @mfa_settings({'totp': False, 'passkey': False})
     def test_no_link_without_methods(self):
         self.assertNotContains(self.assertGet(reverse('profile')), f'href="{reverse("mfa")}"')
 

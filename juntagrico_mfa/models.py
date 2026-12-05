@@ -80,3 +80,16 @@ class BackupCode(models.Model):
     class Meta:
         verbose_name = _('Backup-Code')
         verbose_name_plural = _('Backup-Codes')
+
+
+class SessionGeneration(models.Model):
+    """
+    Sessions of older generations are logged out (see juntagrico_mfa.sessions): ends all sessions of an account,
+    independent of the session engine.
+    """
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+')
+    generation = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = _('Sitzungs-Generation')
+        verbose_name_plural = _('Sitzungs-Generationen')

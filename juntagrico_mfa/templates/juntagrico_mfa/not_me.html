@@ -1,0 +1,39 @@
+{% extends "no_menu_base.html" %}
+{% load i18n %}
+{% block allcontent %}
+    <div class="offset-md-2 col-md-8 mfa-not-me">
+        <h4 class="mb-3">{% trans "Konto sichern" %}</h4>
+        {% if invalid %}
+            <div class="alert alert-danger">
+                {% blocktrans trimmed %}
+                    Dieser Link ist ungültig oder abgelaufen. Setze ein neues Passwort und wende dich an {{ contact }}.
+                {% endblocktrans %}
+            </div>
+            <a href="{% url 'password_reset' %}" class="btn btn-primary">{% trans "Neues Passwort setzen" %}</a>
+        {% elif done %}
+            <div class="alert alert-success">
+                {% trans "Dein Konto ist gesichert:" %}
+                <ul class="mb-0">
+                    {% for item in done %}<li>{{ item }}</li>{% endfor %}
+                </ul>
+            </div>
+            <p>
+                {% blocktrans trimmed %}
+                    {{ contact }} ist informiert. Setze jetzt ein neues Passwort und prüfe danach deine Login-Methoden.
+                {% endblocktrans %}
+            </p>
+            <a href="{% url 'password_reset' %}" class="btn btn-primary">{% trans "Neues Passwort setzen" %}</a>
+        {% else %}
+            <p>
+                {% blocktrans trimmed %}
+                    Du hast eine Änderung an deiner Anmeldung nicht selbst gemacht? Dann beenden wir alle Sitzungen
+                    deines Kontos, machen die Änderung wenn möglich rückgängig und informieren {{ contact }}.
+                {% endblocktrans %}
+            </p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">{% trans "Konto sichern" %}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

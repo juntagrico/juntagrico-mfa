@@ -74,7 +74,37 @@ def is_required(user):
     if required_for['permissions'] and user.get_all_permissions():
         return True
     groups = required_for['groups']
-    return bool(groups) and user.groups.filter(name__in=groups).exists()
+    if groups and user.groups.filter(name__in=groups).exists():
+        return True
+    return required_for['area_coordinators'] and hasattr(user, 'member') and user.member.area_access.filter(
+        can_view_member=True).exists()
+
+
+def strong_methods_count(user):
+    """Methods to log in with (backup codes are only the fallback)"""
+    count = 0
+    if enabled(TOTP):
+        count += totp_devices(user).count()
+    if enabled(PASSKEY):
+        count += passkeys(user).count()
+    return count
+
+
+def removal(user, method):
+    """
+    What removing one method (TOTP or PASSKEY) means:
+    'refused': the last method of a member that must use one, it can only be replaced
+    'new_password': the password is used again (no method left, or the last passkey of a passwordless account):
+                    the member must set a new password
+    'ok': the other methods stay
+    """
+    last = strong_methods_count(user) <= 1
+    if last and is_required(user):
+        return 'refused'
+    last_passkey = method == PASSKEY and passkeys(user).count() <= 1
+    if last or (last_passkey and password_replaced(user)):
+        return 'new_password'
+    return 'ok'
 
 
 def remove_backup_codes_without_method(user):

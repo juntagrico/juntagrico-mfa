@@ -1,0 +1,11 @@
+{% load i18n %}{% blocktrans trimmed with name=member.get_name email=member.email %}
+{{ name }} ({{ email }}) hat gemeldet, eine Änderung an der Anmeldung nicht selbst gemacht zu haben.
+{% endblocktrans %}
+
+{% trans "Änderung" %}: {{ event }}
+{% trans "Gemeldet" %}: {{ time|date:"SHORT_DATETIME_FORMAT" }}
+
+{% trans "Erledigt" %}:
+{% for item in done %}- {{ item }}
+{% endfor %}
+{% trans "Bitte prüfe das Konto und nimm mit der Person Kontakt auf." %}

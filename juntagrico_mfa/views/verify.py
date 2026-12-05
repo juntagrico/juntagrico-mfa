@@ -9,8 +9,8 @@ from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django_otp import login as otp_login
 
-from juntagrico_mfa import attempts, mailer, methods
-from juntagrico_mfa.forms import THROTTLED, CodeForm
+from juntagrico_mfa import attempts, mailer, methods, reauth
+from juntagrico_mfa.forms import THROTTLED, CodeForm, PasswordConfirmForm
 from juntagrico_mfa.models import BackupCodeDevice
 from juntagrico_mfa.views import safe_next
 
@@ -26,14 +26,16 @@ def second_factor_devices(user):
     return devices
 
 
-def verify_code(user, code):
+def verify_code(user, code, devices=None):
     """
     The device that accepts the code (an authenticator app or a backup code), if any.
     Raises Throttled, if all devices wait after wrong codes (exponential back-off of django-otp).
     """
+    if devices is None:
+        devices = second_factor_devices(user)
     with transaction.atomic():
         # lock the devices against parallel attempts
-        devices = [type(device).objects.select_for_update().get(pk=device.pk) for device in second_factor_devices(user)]
+        devices = [type(device).objects.select_for_update().get(pk=device.pk) for device in devices]
         allowed = [device for device in devices if device.verify_is_allowed()[0]]
         if devices and not allowed:
             raise Throttled()
@@ -66,6 +68,7 @@ def verify(request):
             device = False
         if device:
             otp_login(request, device)
+            reauth.mark(request)
             if isinstance(device, BackupCodeDevice):
                 mailer.security_notice(user.member, 'backup_code_used')
                 remaining = device.remaining
@@ -88,4 +91,56 @@ def verify(request):
         'has_totp': methods.has_totp(user),
         'has_backup_codes': methods.has_backup_codes(user),
         'has_passkey': methods.has_passkey(user),
+    })
+
+
+def locked_out(request):
+    logout(request)
+    messages.error(request, LOCKED)
+    return redirect('login')
+
+
+@login_required
+def confirm(request):
+    """
+    Fresh confirmation before a change of the login: with the authenticator app or a passkey,
+    or with the password for accounts without a method. Backup codes only count at the login.
+    """
+    user = request.user
+    next_url = safe_next(request, 'mfa')
+    if reauth.is_fresh(request):
+        return redirect(next_url)
+    has_method = methods.has_method(user)
+    has_totp = methods.has_totp(user)
+    form = None
+    if has_totp:
+        form = CodeForm(request.POST or None)
+    elif not has_method:
+        form = PasswordConfirmForm(request.POST or None)
+    if form is not None and form.is_valid():
+        if attempts.is_locked(request, user):
+            return locked_out(request)
+        if has_totp:
+            try:
+                ok = verify_code(user, form.cleaned_data['code'], list(methods.totp_devices(user))) is not None
+            except Throttled:
+                form.add_error('code', THROTTLED)
+                ok = None
+        else:
+            ok = user.check_password(form.cleaned_data['password'])
+        if ok:
+            reauth.mark(request, factor=has_method)
+            return redirect(next_url)
+        if ok is False:
+            attempts.failed(request, user)
+            field = 'code' if has_totp else 'password'
+            form.add_error(field, _('Der Code stimmt nicht.') if has_totp else _('Das Passwort stimmt nicht.'))
+        if attempts.is_locked(request, user):
+            return locked_out(request)
+    return render(request, 'juntagrico_mfa/confirm.html', {
+        'form': form,
+        'next': next_url,
+        'has_totp': has_totp,
+        'has_passkey': methods.has_passkey(user),
+        'has_method': has_method,
     })

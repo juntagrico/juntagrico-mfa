@@ -6,6 +6,33 @@
 {% block content %}
     <div class="row mb-4">
         <div class="col-md-9">
+            <div class="mfa-backup-code-uses mb-3">
+                <p class="mb-1">{% trans "Mit einem Backup-Code kommst du in dein Konto, wenn du deine anderen Methoden nicht verwenden kannst:" %}</p>
+                <ul>
+                    {% if totp %}
+                        <li>{% blocktrans trimmed %}
+                            Bei der Anmeldung anstelle des Codes aus der Authenticator-App, z.B. wenn du dein Handy verloren hast.
+                        {% endblocktrans %}</li>
+                    {% endif %}
+                    {% if password_replaced %}
+                        <li>{% blocktrans trimmed %}
+                            Zusammen mit deinem Passwort, wenn du keinen Zugriff mehr auf deine Passkeys hast.
+                            Danach kannst du einen neuen Passkey einrichten.
+                        {% endblocktrans %}</li>
+                        <li>{% blocktrans trimmed %}
+                            Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein Passwort vergessen hast.
+                        {% endblocktrans %}</li>
+                    {% endif %}
+                    {% if not totp and not password_replaced %}
+                        <li>{% trans "Bei der Anmeldung nach deinem Passwort." %}</li>
+                    {% endif %}
+                </ul>
+                <p>
+                    {% blocktrans trimmed %}
+                        Jeder Code funktioniert nur einmal. Erzeuge neue Codes, bevor sie dir ausgehen.
+                    {% endblocktrans %}
+                </p>
+            </div>
             {% if pending %}
                 <div class="alert alert-warning">
                     {% blocktrans trimmed %}
@@ -40,16 +67,9 @@
                     <button type="submit" class="btn btn-link p-0">{% trans "Abbrechen" %}</button>
                 </form>
             {% else %}
-                <p>
-                    {% blocktrans trimmed %}
-                        Mit einem Backup-Code meldest du dich an, wenn du deine anderen Methoden nicht verwenden kannst.
-                    {% endblocktrans %}
-                    {% if remaining is not None %}
-                        {% blocktrans trimmed %}
-                            Neue Codes ersetzen deine bisherigen.
-                        {% endblocktrans %}
-                    {% endif %}
-                </p>
+                {% if remaining is not None %}
+                    <p>{% trans "Neue Codes ersetzen deine bisherigen." %}</p>
+                {% endif %}
                 <form method="post">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="generate">

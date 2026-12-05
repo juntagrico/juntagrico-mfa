@@ -10,3 +10,4 @@ class JuntagricoMfaConfig(AppConfig):
     def ready(self):
         from juntagrico.util import addons
         addons.config.register_version(self.name)
+        from juntagrico_mfa import signals  # noqa: F401

@@ -15,13 +15,19 @@ DEFAULTS = {
     'invitation': True,
     # members that must set up a method. Any of these conditions:
     'required_for': {
-        'superusers': False,
-        'staff': False,
-        'permissions': False,  # members with any permission, directly or by a group
+        # admins see the addresses of all members
+        'superusers': True,
+        'staff': True,
+        'permissions': True,  # members with any permission, directly or by a group
         'groups': [],  # names of groups
+        'area_coordinators': True,  # coordinators of activity areas that can see the members
     },
     'backup_code_count': 10,
-    # email the member when a method is added or removed, backup codes are created or a backup code is used
+    # seconds a confirmation with a method (or the password, without methods) is valid for changes of the login
+    'confirmation_timeout': 300,
+    # days the link "Das war ich nicht" in the security emails is valid
+    'not_me_days': 7,
+    # email the member when a method is added or removed, backup codes are created or used, or the email address changes
     'security_emails': True,
     # name of the account in authenticator apps, default: the organisation name of juntagrico
     'totp_issuer': None,

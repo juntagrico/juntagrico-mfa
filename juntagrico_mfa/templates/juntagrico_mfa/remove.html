@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}
+    <h3>{% if method == 'totp' %}{% trans "Authenticator-App entfernen" %}{% else %}{% trans "Passkey entfernen" %}{% endif %}</h3>
+{% endblock %}
+{% block content %}
+    <div class="row mb-4 mfa-remove">
+        <div class="col-md-9">
+            {% if name %}<p><strong>{{ name }}</strong></p>{% endif %}
+            {% if form %}
+                <div class="alert alert-warning">
+                    {% if no_method_left %}
+                        {% blocktrans trimmed %}
+                            Das ist deine letzte Methode: danach meldest du dich wieder nur mit deinem Passwort an,
+                            und deine Backup-Codes werden ungültig. Dein Konto ist dann weniger gut geschützt.
+                        {% endblocktrans %}
+                    {% else %}
+                        {% blocktrans trimmed %}
+                            Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem Passwort an.
+                        {% endblocktrans %}
+                    {% endif %}
+                    {% blocktrans trimmed %}
+                        Setze dazu ein neues Passwort.
+                    {% endblocktrans %}
+                </div>
+            {% else %}
+                <p>
+                    {% blocktrans trimmed %}
+                        Entferne Methoden von Geräten, die du verloren, verkauft oder nicht mehr hast.
+                        Deine anderen Methoden bleiben.
+                    {% endblocktrans %}
+                </p>
+            {% endif %}
+            <p>{% trans "Alle anderen Sitzungen deines Kontos werden beendet." %}</p>
+            <form method="post">
+                {% csrf_token %}
+                {% if form %}
+                    {% for field in form %}
+                        <div class="form-group row">
+                            <label class="control-label col-md-3" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            <div class="controls col-md-6">
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                <button type="submit" class="btn btn-danger">{% trans "Entfernen" %}</button>
+                <a href="{% url 'mfa' %}" class="btn btn-link">{% trans "Abbrechen" %}</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

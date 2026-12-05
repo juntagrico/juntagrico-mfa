@@ -7,7 +7,7 @@ from django.urls import reverse
 from juntagrico_mfa.models import BackupCode, BackupCodeDevice, normalize_code
 from juntagrico_mfa.views.manage import PENDING_CODES_KEY
 
-from . import MfaTestCase
+from . import MfaTestCase, mfa_settings
 
 
 class BackupCodeDeviceTests(MfaTestCase):
@@ -81,13 +81,36 @@ class BackupCodePageTests(MfaTestCase):
         self.assertNotIn(PENDING_CODES_KEY, self.client.session)
         self.assertFalse(BackupCodeDevice.objects.filter(user=self.member.user).exists())
 
-    @override_settings(JUNTAGRICO_MFA={'backup_codes': False})
+    def test_uses_with_totp(self):
+        self.create_totp(self.member)
+        response = self.assertGet(reverse('mfa-backup-codes'))
+        self.assertContains(response, 'anstelle des Codes aus der Authenticator-App')
+        self.assertNotContains(response, 'keinen Zugriff mehr auf deine Passkeys')
+
+    def test_uses_with_passkey(self):
+        self.create_passkey(self.member)
+        response = self.assertGet(reverse('mfa-backup-codes'))
+        self.assertNotContains(response, 'anstelle des Codes aus der Authenticator-App')
+        self.assertContains(response, 'keinen Zugriff mehr auf deine Passkeys')
+        self.assertContains(response, 'Beim Zurücksetzen des Passworts')
+        # also while the new codes are shown
+        self.client.post(reverse('mfa-backup-codes'), {'action': 'generate'})
+        self.assertContains(self.client.get(reverse('mfa-backup-codes')), 'keinen Zugriff mehr auf deine Passkeys')
+
+    @mfa_settings({'passkey_replaces_password': False})
+    def test_uses_on_staging(self):
+        self.create_passkey(self.member)
+        response = self.assertGet(reverse('mfa-backup-codes'))
+        self.assertNotContains(response, 'keinen Zugriff mehr auf deine Passkeys')
+        self.assertContains(response, 'nach deinem Passwort')
+
+    @mfa_settings({'backup_codes': False})
     def test_disabled(self):
         self.create_passkey(self.member)
         self.assertGet(reverse('mfa-backup-codes'), code=404)
         self.assertNotContains(self.assertGet(reverse('mfa')), 'Backup-Codes')
 
-    @override_settings(JUNTAGRICO_MFA={'backup_code_count': 5})
+    @mfa_settings({'backup_code_count': 5})
     def test_count(self):
         self.create_passkey(self.member)
         self.assertGet(reverse('mfa-backup-codes'))

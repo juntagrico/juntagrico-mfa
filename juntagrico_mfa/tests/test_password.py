@@ -8,7 +8,7 @@ from django_otp_webauthn.models import WebAuthnCredential
 
 from juntagrico_mfa.models import BackupCode, BackupCodeDevice
 
-from . import PASSWORD, MfaTestCase
+from . import PASSWORD, MfaTestCase, mfa_settings
 
 NEW_PASSWORD = 'New-Mfa-Test-Password-2026'
 CONTACTS = {'technical': 'it@example.org', 'for_members': 'members@example.org'}
@@ -51,7 +51,7 @@ class PasswordLockTests(MfaTestCase):
         response = self.client.get(reverse('home'))
         self.assertRedirects(response, reverse('mfa-verify') + '?next=%2F', fetch_redirect_response=False)
 
-    @override_settings(JUNTAGRICO_MFA={'passkey_replaces_password': False})
+    @mfa_settings({'passkey_replaces_password': False})
     def test_password_login_on_staging(self):
         # e.g. on staging: passkeys in addition to the password, to test and debug efficiently
         self.create_passkey(self.member)
@@ -178,7 +178,7 @@ class PasswordResetTests(MfaTestCase):
         self.request_reset(self.member)
         self.assertIn('/accounts/reset/', mail.outbox[0].body)
 
-    @override_settings(JUNTAGRICO_MFA={'passkey_replaces_password': False})
+    @mfa_settings({'passkey_replaces_password': False})
     def test_reset_on_staging(self):
         passkey = self.create_passkey(self.member)
         self.request_reset(self.member)
@@ -187,3 +187,32 @@ class PasswordResetTests(MfaTestCase):
         self.member.user.refresh_from_db()
         self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
         self.assertTrue(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
+
+
+class PasswordChangeTests(MfaTestCase):
+    def test_change_keeps_passkeys(self):
+        passkey = self.create_passkey(self.member)
+        self.passkey_login(passkey)
+        response = self.client.post(reverse('password'), {
+            'old_password': PASSWORD, 'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD,
+        })
+        self.assertEqual(response.status_code, 302)
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
+        self.assertTrue(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
+        self.assertTrue(self.is_verified())
+        # the new password alone does not log in
+        self.password_login(self.member, password=NEW_PASSWORD)
+        self.assertIsNone(self.logged_in_user_id())
+
+    def test_hint(self):
+        self.assertNotContains(self.assertGet(reverse('profile')), 'mfa-password-hint')
+        self.create_passkey(self.member)
+        self.assertContains(self.assertGet(reverse('profile')), 'nicht mehr verwendet, solange du einen Passkey hast')
+        self.create_backup_codes(self.member)
+        self.assertContains(self.assertGet(reverse('profile')), 'nur noch zusammen mit einem Backup-Code')
+
+    @mfa_settings({'passkey_replaces_password': False})
+    def test_no_hint_on_staging(self):
+        self.create_passkey(self.member)
+        self.assertNotContains(self.assertGet(reverse('profile')), 'mfa-password-hint')

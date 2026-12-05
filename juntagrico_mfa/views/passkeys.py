@@ -9,7 +9,7 @@ from juntagrico.config import Config
 from juntagrico.entity.member import Member
 from juntagrico.mailer import membernotification
 
-from juntagrico_mfa import mailer, methods
+from juntagrico_mfa import mailer, methods, reauth
 from juntagrico_mfa.helpers import PasskeyHelper
 from juntagrico_mfa.views import IMPERSONATING, is_impersonating
 
@@ -47,6 +47,12 @@ class OtherAccount(exceptions.OTPWebAuthnApiError):
     default_code = 'other_account'
 
 
+class ConfirmationRequired(exceptions.OTPWebAuthnApiError):
+    status_code = 403
+    default_detail = _('Bitte bestätige zuerst, dass du es bist: lade die Seite neu.')
+    default_code = 'confirmation_required'
+
+
 class PasskeyMixin:
     def initial(self, request, *args, **kwargs):
         if not methods.enabled(methods.PASSKEY):
@@ -63,6 +69,8 @@ class RegistrationMixin(PasskeyMixin):
         # and the passkey of the impersonator would log in to the account of the impersonated member
         if is_impersonating(request):
             raise Impersonating()
+        if request.user.is_authenticated and not reauth.is_fresh(request):
+            raise ConfirmationRequired()
         super().initial(request, *args, **kwargs)
 
 
@@ -75,7 +83,10 @@ class CompleteCredentialRegistrationView(RegistrationMixin, views.CompleteCreden
         # errors are raised as exceptions: the response is the one of a new passkey
         response = super().post(*args, **kwargs)
         passkey = methods.passkeys(self.request.user).filter(pk=json.loads(response.content)['id']).first()
-        mailer.security_notice(self.request.user.member, 'passkey_added', passkey.name if passkey else '')
+        # the new passkey confirms like a login with it, e.g. to create backup codes after the first method
+        reauth.mark(self.request)
+        mailer.security_notice(self.request.user.member, 'passkey_added', passkey.name if passkey else '',
+                               passkey=passkey.pk if passkey else None)
         return response
 
 
@@ -84,6 +95,11 @@ class BeginCredentialAuthenticationView(PasskeyMixin, views.BeginCredentialAuthe
 
 
 class CompleteCredentialAuthenticationView(PasskeyMixin, views.CompleteCredentialAuthenticationView):
+    def complete_auth(self, device):
+        super().complete_auth(device)
+        # login or confirmation with the passkey
+        reauth.mark(self.request)
+
     def check_device_usable(self, device):
         """Same conditions as for the login with password (juntagrico.util.auth.JuntagricoAuthenticationForm)"""
         super().check_device_usable(device)

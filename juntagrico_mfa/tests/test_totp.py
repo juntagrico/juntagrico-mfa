@@ -1,13 +1,12 @@
 from urllib.parse import parse_qs, unquote, urlparse
 
-from django.test import override_settings
 from django.urls import reverse
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from juntagrico_mfa.models import BackupCodeDevice
 from juntagrico_mfa.views.manage import PENDING_CODES_KEY, totp_url
 
-from . import MfaTestCase
+from . import NEW_PASSWORD, NEW_PASSWORDS, MfaTestCase, mfa_settings
 
 
 class TotpSetupTests(MfaTestCase):
@@ -40,7 +39,7 @@ class TotpSetupTests(MfaTestCase):
         self.assertEqual(params['issuer'], ['Juntagrico'])
         self.assertEqual(params['digits'], ['6'])
 
-    @override_settings(JUNTAGRICO_MFA={'totp_issuer': 'Gemüse: Kooperative'})
+    @mfa_settings({'totp_issuer': 'Gemüse: Kooperative'})
     def test_issuer(self):
         device = TOTPDevice.objects.create(user=self.member.user, confirmed=False)
         params = parse_qs(urlparse(totp_url(device, self.member.user)).query)
@@ -49,8 +48,13 @@ class TotpSetupTests(MfaTestCase):
     def test_delete(self):
         self.create_totp(self.member)
         self.create_backup_codes(self.member)
-        self.assertPost(reverse('mfa-totp-delete'), code=302)
+        # the last method: back to the password, with a new one
+        self.assertPost(reverse('mfa-totp-delete'), code=200)
+        self.assertTrue(TOTPDevice.objects.filter(user=self.member.user).exists())
+        self.assertPost(reverse('mfa-totp-delete'), NEW_PASSWORDS, code=302)
         self.assertFalse(TOTPDevice.objects.filter(user=self.member.user).exists())
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
         # backup codes are removed with the last method
         self.assertFalse(BackupCodeDevice.objects.filter(user=self.member.user).exists())
 
@@ -67,7 +71,7 @@ class TotpSetupTests(MfaTestCase):
         self.assertRedirects(self.client.get(reverse('mfa-totp-setup')), reverse('mfa'), fetch_redirect_response=False)
         self.assertFalse(TOTPDevice.objects.filter(user=self.member.user).exists())
 
-    @override_settings(JUNTAGRICO_MFA={'totp': False})
+    @mfa_settings({'totp': False})
     def test_disabled(self):
         self.assertGet(reverse('mfa-totp-setup'), code=404)
         self.assertNotContains(self.assertGet(reverse('mfa')), 'Authenticator-App')

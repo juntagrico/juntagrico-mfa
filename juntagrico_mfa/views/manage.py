@@ -7,6 +7,7 @@ from urllib.parse import quote, urlencode
 
 import segno
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,8 +19,8 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from juntagrico.config import Config
 from juntagrico.view_decorators import highlighted_menu
 
-from juntagrico_mfa import conf, mailer, methods
-from juntagrico_mfa.forms import BackupCodesConfirmForm, CodeForm
+from juntagrico_mfa import conf, mailer, methods, reauth, sessions
+from juntagrico_mfa.forms import BackupCodesConfirmForm, CodeForm, NewPasswordForm
 from juntagrico_mfa.models import BackupCodeDevice, generate_code
 from juntagrico_mfa.views import is_impersonating, refuse_impersonating, safe_next
 
@@ -54,6 +55,9 @@ def overview(request):
         'passkey_replaces_password': conf.get('passkey_replaces_password'),
         'contact': Config.contacts('technical'),
         'impersonating': is_impersonating(request),
+        'fresh': reauth.is_fresh(request),
+        # the last method of a member that must use one can only be replaced
+        'last_method_locked': methods.is_required(user) and methods.strong_methods_count(user) <= 1,
     })
 
 
@@ -76,6 +80,11 @@ def totp_url(device, user):
 def totp_setup(request):
     if refuse_impersonating(request) or methods.has_totp(request.user):
         return redirect('mfa')
+    return confirmed_totp_setup(request)
+
+
+@reauth.required()
+def confirmed_totp_setup(request):
     device = TOTPDevice.objects.filter(user=request.user, confirmed=False).first()
     if device is None:
         device = TOTPDevice.objects.create(user=request.user, name=_('Authenticator-App'), confirmed=False)
@@ -85,7 +94,8 @@ def totp_setup(request):
             device.confirmed = True
             device.save()
             otp_login(request, device)
-            mailer.security_notice(request.user.member, 'totp_added')
+            reauth.mark(request)
+            mailer.security_notice(request.user.member, 'totp_added', totp=device.pk)
             messages.success(request, _('Die Authenticator-App ist eingerichtet.'))
             return after_first_method(request)
         form.add_error('code', _('Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es nochmals.'))
@@ -106,30 +116,69 @@ def after_first_method(request):
 
 
 @login_required
-@require_POST
 @method_required(methods.TOTP)
+@highlighted_menu('membership')
 def totp_delete(request):
-    if not refuse_impersonating(request):
-        deleted, _deleted = TOTPDevice.objects.filter(user=request.user, confirmed=True).delete()
-        TOTPDevice.objects.filter(user=request.user).delete()
-        methods.remove_backup_codes_without_method(request.user)
-        if deleted:
-            mailer.security_notice(request.user.member, 'totp_removed')
-        messages.success(request, _('Die Authenticator-App wurde entfernt.'))
-    return redirect('mfa')
+    if refuse_impersonating(request) or not methods.has_totp(request.user):
+        return redirect('mfa')
+    return remove(request, methods.TOTP, methods.totp_devices(request.user), _('Authenticator-App'))
 
 
 @login_required
-@require_POST
 @method_required(methods.PASSKEY)
+@highlighted_menu('membership')
 def passkey_delete(request, passkey_id):
-    if not refuse_impersonating(request):
-        passkey = get_object_or_404(methods.passkeys(request.user), pk=passkey_id)
-        passkey.delete()
-        methods.remove_backup_codes_without_method(request.user)
-        mailer.security_notice(request.user.member, 'passkey_removed', passkey.name)
-        messages.success(request, _('Passkey gelöscht'))
-    return redirect('mfa')
+    if refuse_impersonating(request):
+        return redirect('mfa')
+    passkey = get_object_or_404(methods.passkeys(request.user), pk=passkey_id)
+    return remove(request, methods.PASSKEY, methods.passkeys(request.user).filter(pk=passkey.pk), passkey.name)
+
+
+@reauth.required()
+def remove(request, method, devices, name):
+    """
+    Removes a method after a confirmation. If the password is used again afterwards, the member sets a new one.
+    The last method of a member that must use one can only be replaced.
+    """
+    user = request.user
+    removal = methods.removal(user, method)
+    if removal == 'refused':
+        messages.error(request, _(
+            'Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. '
+            'Richte zuerst eine neue Methode ein, dann kannst du diese entfernen.'
+        ))
+        return redirect('mfa')
+    form = NewPasswordForm(user, request.POST if request.method == 'POST' else None) \
+        if removal == 'new_password' else None
+    if request.method == 'POST' and (form is None or form.is_valid()):
+        if form is not None:
+            form.save()
+            update_session_auth_hash(request, user)
+        devices.delete()
+        if method == methods.TOTP:
+            # also unconfirmed setups
+            TOTPDevice.objects.filter(user=user).delete()
+        methods.remove_backup_codes_without_method(user)
+        # this session may have been verified with the removed method: it was just confirmed with a method
+        remaining = next(iter([*methods.passkeys(user), *methods.totp_devices(user)]), None)
+        if remaining is not None:
+            otp_login(request, remaining)
+        # a stolen session can't continue with the removed method
+        sessions.end_others(request)
+        if not methods.has_method(user):
+            event = 'mfa_disabled'
+        else:
+            event = 'totp_removed' if method == methods.TOTP else 'passkey_removed'
+        mailer.security_notice(user.member, event, name if method == methods.PASSKEY else '')
+        messages.success(request, _('{name} wurde entfernt. Alle anderen Sitzungen sind beendet.').format(
+            name=name or _('Der Passkey')))
+        return redirect('mfa')
+    return render(request, 'juntagrico_mfa/remove.html', {
+        'method': method,
+        'name': name,
+        'form': form,
+        'no_method_left': methods.strong_methods_count(user) <= 1,
+    })
 
 
 @login_required
@@ -141,6 +190,11 @@ def backup_codes(request):
     """
     if refuse_impersonating(request) or not methods.has_method(request.user):
         return redirect('mfa')
+    return confirmed_backup_codes(request)
+
+
+@reauth.required()
+def confirmed_backup_codes(request):
     pending = request.session.get(PENDING_CODES_KEY)
     action = request.POST.get('action')
     form = BackupCodesConfirmForm(request.POST if action == 'confirm' else None)
@@ -155,7 +209,7 @@ def backup_codes(request):
             user=request.user, name=_('Backup-Codes'))
         device.set_codes(pending)
         del request.session[PENDING_CODES_KEY]
-        mailer.security_notice(request.user.member, 'backup_codes_created')
+        mailer.security_notice(request.user.member, 'backup_codes_created', backup_codes=True)
         messages.success(request, _('Die Backup-Codes sind gespeichert. Jeder Code funktioniert nur einmal.'))
         return redirect('mfa')
     device = methods.backup_code_device(request.user)
@@ -163,6 +217,8 @@ def backup_codes(request):
         'pending': pending,
         'form': form,
         'remaining': device.remaining if device else None,
+        'totp': methods.has_totp(request.user),
+        'password_replaced': methods.password_replaced(request.user),
     })
 
 
@@ -172,3 +228,4 @@ def invitation_dismiss(request):
     # ask again after the next login
     request.session['juntagrico_mfa_invitation_dismissed'] = True
     return redirect(safe_next(request, 'home'))
+

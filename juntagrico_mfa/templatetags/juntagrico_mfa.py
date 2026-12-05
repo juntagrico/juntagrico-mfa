@@ -23,6 +23,15 @@ def has_mfa_method(context):
 
 
 @register.simple_tag(takes_context=True)
+def password_replaced(context):
+    """None, or whether the account can still use the password with a backup code"""
+    request = context.get('request')
+    if request is None or not methods.password_replaced(request.user):
+        return None
+    return 'with_backup_codes' if methods.has_backup_codes(request.user) else 'unused'
+
+
+@register.simple_tag(takes_context=True)
 def show_mfa_invitation(context):
     request = context.get('request')
     if request is None or not request.user.is_authenticated:

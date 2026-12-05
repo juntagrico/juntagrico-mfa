@@ -1,24 +1,26 @@
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve, reverse
 from django.utils.translation import gettext as _
 from juntagrico.config import Config
 from juntagrico.middleware import view_match
 
-from juntagrico_mfa import methods
+from juntagrico_mfa import methods, sessions
 
 
 class MfaMiddleware:
     """
+    0. Sessions ended by another session (juntagrico_mfa.sessions) are logged out.
     1. Accounts that logged in with their password and have a second factor must verify it first.
     2. Members that must use a second factor (setting required_for) must set it up first.
 
     Must be placed after django_otp.middleware.OTPMiddleware and impersonate.middleware.ImpersonateMiddleware,
     and before juntagrico.middleware.RequirePasswordChangeMiddleware.
     """
-    always_allowed = {'logout', 'js-i18n', 'impersonate-stop', 'otp_webauthn:*'}
+    always_allowed = {'logout', 'js-i18n', 'impersonate-stop', 'otp_webauthn:*', 'mfa-not-me'}
     verify_allowed = always_allowed | {'mfa-verify'}
     setup_allowed = always_allowed | {'mfa', 'mfa-*'}
 
@@ -31,6 +33,10 @@ class MfaMiddleware:
 
     def check(self, request):
         user = request.user
+        if user.is_authenticated and sessions.is_ended(request, getattr(request, 'impersonator', None) or user):
+            logout(request)
+            messages.warning(request, _('Deine Sitzung wurde beendet. Bitte melde dich neu an.'))
+            return redirect('login')
         if not user.is_authenticated or getattr(request, 'impersonator', None) is not None:
             # the impersonator verified themself
             return None

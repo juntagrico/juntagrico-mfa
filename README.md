@@ -12,8 +12,9 @@ Two-factor authentication for [juntagrico](https://github.com/juntagrico/juntagr
 - **Backup codes**: single use codes, if the other methods are not available. Shown once and stored as hashes only.
 
 Each method can be enabled separately. Members manage their methods from their membership page ("Mitgliedschaft"),
-on the page "Anmeldung & Sicherheit" (`/my/mfa/`). The start page invites them. A setting makes two-factor authentication mandatory for members with
-certain privileges or groups.
+on the page "Anmeldung & Sicherheit" (`/my/mfa/`): add and remove passkeys (with name, date added and last use),
+the authenticator app and backup codes. Every change needs a fresh confirmation. The start page invites members
+without a method. Two-factor authentication is mandatory for admins and coordinators by default (see `required_for`).
 
 Based on [django-otp](https://github.com/django-otp/django-otp) and
 [django-otp-webauthn](https://github.com/Stormbase/django-otp-webauthn).
@@ -94,15 +95,21 @@ JUNTAGRICO_MFA = {
     # invite members without a method on the start page
     'invitation': True,
     # members that must set up a method (any of these conditions)
+    # (admins and coordinators see the addresses of the members: mandatory by default)
     'required_for': {
-        'superusers': False,
-        'staff': False,
-        'permissions': False,  # members with any permission, directly or by a group
+        'superusers': True,
+        'staff': True,
+        'permissions': True,  # members with any permission, directly or by a group
         'groups': [],  # names of groups, e.g. ['Betriebsgruppe']
+        'area_coordinators': True,  # coordinators of activity areas that can see the members
     },
     'backup_code_count': 10,
-    # email the member when a method is added or removed, backup codes are created or a backup code is used
+    # seconds a confirmation is valid for changes of the login
+    'confirmation_timeout': 300,
+    # email the member when a method is added or removed, backup codes are created or used, or the email address changes
     'security_emails': True,
+    # days the link "Das war ich nicht" in the security emails is valid
+    'not_me_days': 7,
     # name in the authenticator apps, default: ORGANISATION_NAME of juntagrico
     'totp_issuer': None,
 }
@@ -132,6 +139,25 @@ JUNTAGRICO_MFA = {
   can add a new passkey.
 - Accounts with an authenticator app reset their password as usual, the app is still needed to log in.
 
+## Managing the methods
+
+A stolen session cookie must not be enough to change the login. So:
+
+- **Fresh confirmation**: adding or removing a passkey or the authenticator app and creating backup codes need a
+  confirmation of the last `confirmation_timeout` seconds (`/my/mfa/confirm/`): with a passkey or the authenticator app,
+  or with the password for accounts without a method. Logging in counts as confirmation (backup codes only there).
+- **The last method**: if removing a method means that the password is used again (the last method, or the last passkey
+  of an account whose passkey replaces the password), the member sets a new password and sees a warning.
+  Members that must use two-factor authentication (`required_for`) can't remove their last method, only replace it:
+  set up a new one first.
+- **Clean up**: backup codes are removed with the last method. Removing a method ends all other sessions of the account
+  (in any session engine: a counter per account, checked by the middleware).
+- **Security emails** for every change, with a link "Das war ich nicht" (signed, valid `not_me_days` days).
+  After a confirmation it ends all sessions of the account, removes the added passkey or authenticator app or the new
+  backup codes, resets a changed email address, and tells the IT contact (`CONTACTS['technical']`).
+- **Email address**: members can't change it in juntagrico. If an admin changes it, the old address gets the security
+  email.
+
 ### Lost access
 
 Administrators delete the methods of a member in the django admin: "WebAuthn credentials", "TOTP devices" and
@@ -151,15 +177,16 @@ locks the account like after wrong passwords, and the code page logs it out. The
 - **Backup codes** are stored as HMAC with `SECRET_KEY`: the database alone is not enough to find them.
   Changing `SECRET_KEY` makes them invalid, unless the old key stays in `SECRET_KEY_FALLBACKS`.
 - New backup codes are kept in the session until the member confirms that they saved them (or logs out).
-- **Security emails** tell the member about every added or removed method, new backup codes and a used backup code,
-  with the IT contact, in case somebody else did it.
+- **Security emails** tell the member about every added or removed method, new or used backup codes and a changed
+  email address, with the link "Das war ich nicht", in case somebody else did it. The link is signed with `SECRET_KEY`;
+  whoever can read the member's emails can use it, like the password reset.
 - **Admins** with the permissions on "TOTP devices" can see the QR code of a member's authenticator app in the django
   admin, and could copy it. Only give these permissions to people who manage the logins.
 - URLs in juntagrico's `ALWAYS_ALLOWED_URLNAMES` are reachable before the second factor too: don't add pages
   with personal data there.
 - **Disabling a method** in `JUNTAGRICO_MFA` removes the protection of the accounts that use it, without notice.
-- Removing a method or creating new backup codes does not ask for a second factor again: the session is verified
-  already. The security emails make such changes visible.
+- The confirmation is stored in the session: it protects against a stolen session cookie only after
+  `confirmation_timeout`. Keep it short.
 
 ## Development
 
@@ -182,7 +209,7 @@ Tests, lint and dependency check:
 ## Release
 
 1. Set `__version__` in `juntagrico_mfa/__init__.py`.
-2. Publish a GitHub release with the version as tag. Pre-releases (e.g. `0.1.0rc1`) go to TestPyPI, releases to PyPI
+2. Publish a GitHub release with the version as tag. Pre-releases (e.g. `2.2.0a1`) go to TestPyPI, releases to PyPI
    (trusted publishing, see `.github/workflows/python-publish.yml`).
 
 ## License

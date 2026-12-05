@@ -1,6 +1,24 @@
 {% extends "juntagrico/my/membership/profile.html" %}
 {% load i18n %}
 {% load juntagrico_mfa %}
+{% block button_change_password %}
+    {{ block.super }}
+    {% password_replaced as s_password %}
+    {% if s_password == 'with_backup_codes' %}
+        <p class="small text-muted mt-2 mfa-password-hint">
+            {% blocktrans trimmed %}
+                Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-Code,
+                falls du keinen Zugriff mehr auf deine Passkeys hast.
+            {% endblocktrans %}
+        </p>
+    {% elif s_password == 'unused' %}
+        <p class="small text-muted mt-2 mfa-password-hint">
+            {% blocktrans trimmed %}
+                Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast.
+            {% endblocktrans %}
+        </p>
+    {% endif %}
+{% endblock %}
 {% block password %}
     {{ block.super }}
     {% mfa_enabled as b_mfa %}
