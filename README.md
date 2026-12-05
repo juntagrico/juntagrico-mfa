@@ -206,6 +206,14 @@ Tests, lint and dependency check:
     .venv/bin/ruff check --preview .
     .venv/bin/deptry .
 
+Translations: the texts are German, like in juntagrico, translated in `juntagrico_mfa/locale` to the languages of
+juntagrico (en, es, fr, it, nl, pt). After changing texts:
+
+    cd juntagrico_mfa
+    ../.venv/bin/python ../manage.py makemessages --no-location -l de -l en -l es -l fr -l it -l nl -l pt
+    # translate the new entries in locale/*/LC_MESSAGES/django.po, then
+    ../.venv/bin/python ../manage.py compilemessages
+
 ## Release
 
 1. Set `__version__` in `juntagrico_mfa/__init__.py`.
