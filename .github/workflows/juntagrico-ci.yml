@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  # the branch with the login hooks until juntagrico 2.2 is released (requirements.txt uses the local checkout)
+  # the branch with the login hooks until juntagrico 2.1.3 is released (requirements.txt uses the local checkout)
   JUNTAGRICO: juntagrico @ git+https://github.com/juntagrico/juntagrico@feature/mfa-hooks
 
 jobs:
