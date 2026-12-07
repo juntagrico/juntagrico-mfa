@@ -21,7 +21,7 @@ Based on [django-otp](https://github.com/django-otp/django-otp) and
 
 ## Installation
 
-Requires the login hooks of juntagrico 2.2. Until its release: juntagrico from the branch `feature/mfa-hooks`.
+Requires the login hooks of juntagrico 2.1.3. Until its release: juntagrico from the branch `feature/mfa-hooks`.
 
     pip install juntagrico-mfa
 
@@ -191,7 +191,7 @@ locks the account like after wrong passwords, and the code page logs it out. The
 ## Development
 
 Needs a checkout of juntagrico next to this repository (`../juntagrico`), on the branch `feature/mfa-hooks`
-until juntagrico 2.2 is released.
+until juntagrico 2.1.3 is released.
 
     python -m venv .venv
     .venv/bin/pip install -r requirements.txt
@@ -217,7 +217,7 @@ juntagrico (en, es, fr, it, nl, pt). After changing texts:
 ## Release
 
 1. Set `__version__` in `juntagrico_mfa/__init__.py`.
-2. Publish a GitHub release with the version as tag. Pre-releases (e.g. `2.2.0a1`) go to TestPyPI, releases to PyPI
+2. Publish a GitHub release with the version as tag. Pre-releases (e.g. `0.1a1`) go to TestPyPI, releases to PyPI
    (trusted publishing, see `.github/workflows/python-publish.yml`).
 
 ## License
