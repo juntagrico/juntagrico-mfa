@@ -76,8 +76,12 @@ def is_required(user):
     groups = required_for['groups']
     if groups and user.groups.filter(name__in=groups).exists():
         return True
-    return required_for['area_coordinators'] and hasattr(user, 'member') and user.member.area_access.filter(
-        can_view_member=True).exists()
+    member = getattr(user, 'member', None)
+    if member is None:
+        return False
+    if required_for['area_coordinators'] and member.area_access.filter(can_view_member=True).exists():
+        return True
+    return required_for['depot_coordinators'] and member.depot_access.filter(can_view_member=True).exists()
 
 
 def strong_methods_count(user):

@@ -14,7 +14,7 @@ Two-factor authentication for [juntagrico](https://github.com/juntagrico/juntagr
 Each method can be enabled separately. Members manage their methods from their membership page ("Mitgliedschaft"),
 on the page "Anmeldung & Sicherheit" (`/my/mfa/`): add and remove passkeys (with name, date added and last use),
 the authenticator app and backup codes. Every change needs a fresh confirmation. The start page invites members
-without a method. Two-factor authentication is mandatory for admins and coordinators by default (see `required_for`).
+without a method. Nobody must use two-factor authentication by default: `required_for` makes it mandatory, e.g. for admins.
 
 Based on [django-otp](https://github.com/django-otp/django-otp) and
 [django-otp-webauthn](https://github.com/Stormbase/django-otp-webauthn).
@@ -94,14 +94,15 @@ JUNTAGRICO_MFA = {
     'passkey_replaces_password': True,
     # invite members without a method on the start page
     'invitation': True,
-    # members that must set up a method (any of these conditions)
-    # (admins and coordinators see the addresses of the members: mandatory by default)
+    # members that must set up a method (any of these conditions), nobody by default.
+    # Admins and coordinators see the addresses of the members: consider making it mandatory for them
     'required_for': {
-        'superusers': True,
-        'staff': True,
-        'permissions': True,  # members with any permission, directly or by a group
+        'superusers': False,
+        'staff': False,
+        'permissions': False,  # members with any permission, directly or by a group
         'groups': [],  # names of groups, e.g. ['Betriebsgruppe']
-        'area_coordinators': True,  # coordinators of activity areas that can see the members
+        'area_coordinators': False,  # coordinators of activity areas that can see the members
+        'depot_coordinators': False,  # coordinators of depots that can see the members
     },
     'backup_code_count': 10,
     # seconds a confirmation is valid for changes of the login

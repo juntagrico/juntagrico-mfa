@@ -24,7 +24,10 @@ from juntagrico_mfa.models import BackupCodeDevice, generate_code
 PASSWORD = 'Mfa-Test-Password-2026'
 NEW_PASSWORD = 'Mfa-New-Password-2026'
 NEW_PASSWORDS = {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD}
-NOBODY = {'superusers': False, 'staff': False, 'permissions': False, 'groups': [], 'area_coordinators': False}
+NOBODY = {
+    'superusers': False, 'staff': False, 'permissions': False, 'groups': [],
+    'area_coordinators': False, 'depot_coordinators': False,
+}
 
 
 def mfa_settings(settings):
