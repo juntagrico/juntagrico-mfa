@@ -1,8 +1,8 @@
 # juntagrico-mfa
 
 [![juntagrico-ci](https://github.com/juntagrico/juntagrico-mfa/actions/workflows/juntagrico-ci.yml/badge.svg?branch=main&event=push)](https://github.com/juntagrico/juntagrico-mfa/actions/workflows/juntagrico-ci.yml)
-[![image](https://img.shields.io/pypi/v/juntagrico-mfa.svg)](https://pypi.python.org/pypi/juntagrico-mfa)
-[![image](https://img.shields.io/pypi/l/juntagrico-mfa.svg)](https://pypi.python.org/pypi/juntagrico-mfa)
+[![PyPI](https://img.shields.io/pypi/v/juntagrico-mfa.svg)](https://pypi.org/project/juntagrico-mfa/)
+[![License](https://img.shields.io/pypi/l/juntagrico-mfa.svg)](https://pypi.org/project/juntagrico-mfa/)
 
 Two-factor authentication for [juntagrico](https://github.com/juntagrico/juntagrico):
 
@@ -12,9 +12,18 @@ Two-factor authentication for [juntagrico](https://github.com/juntagrico/juntagr
 - **Backup codes**: single use codes, if the other methods are not available. Shown once and stored as hashes only.
 
 Each method can be enabled separately. Members manage their methods from their membership page ("Mitgliedschaft"),
-on the page "Anmeldung & Sicherheit" (`/my/mfa/`): add and remove passkeys (with name, date added and last use),
-the authenticator app and backup codes. Every change needs a fresh confirmation. The start page invites members
-without a method. Nobody must use two-factor authentication by default: `required_for` makes it mandatory, e.g. for admins.
+on the page "Anmeldung & Sicherheit" (`/my/mfa/`): add, rename and remove passkeys (with name, date added and last
+use), the authenticator app and backup codes. Every change of the login needs a fresh confirmation. The start page
+invites members without a method. Nobody must use two-factor authentication by default: `required_for` makes it
+mandatory, e.g. for admins.
+
+If a member lost their methods, administrators reset them in the django admin ("Zwei-Faktor-Anmeldungen"), where they
+also see the methods of all accounts.
+
+The texts are German, like in juntagrico, with translations to the other languages of juntagrico: English, Spanish,
+French, Italian, Dutch and Portuguese.
+
+![The page "Anmeldung & Sicherheit" with a passkey, the authenticator app and backup codes](https://raw.githubusercontent.com/juntagrico/juntagrico-mfa/main/docs/anmeldung-und-sicherheit.png)
 
 Based on [django-otp](https://github.com/django-otp/django-otp) and
 [django-otp-webauthn](https://github.com/Stormbase/django-otp-webauthn).
@@ -209,6 +218,10 @@ no messages, they would only appear after the next login. The password of an acc
 - **Disabling a method** in `JUNTAGRICO_MFA` removes the protection of the accounts that use it, without notice.
 - The confirmation is stored in the session: it protects against a stolen session cookie only after
   `confirmation_timeout`. Keep it short.
+- **Login with juntagrico in other services** (e.g. OpenID Connect with django-oauth-toolkit): the login there goes
+  through the login of juntagrico, with passkey or second factor. But juntagrico-mfa only ends the sessions in
+  juntagrico (removed method, reset, "Das war ich nicht"): the sessions in the other services stay, and their tokens
+  are not revoked. If these services also allow their own passwords, these bypass the second factor.
 
 ## Development
 
