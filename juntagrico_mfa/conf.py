@@ -8,6 +8,9 @@ DEFAULTS = {
     'totp': True,  # authenticator app (time based one time passwords)
     'passkey': True,
     'backup_codes': True,
+    # the password backends, used by juntagrico_mfa.backends.MfaBackend instead of AUTHENTICATION_BACKENDS:
+    # a passkey replaces them
+    'auth_backends': ['juntagrico.util.auth.AuthenticateWithEmail'],
     # a passkey replaces the password: accounts with a passkey can not log in with their password.
     # Set to False e.g. on staging, to test with passwords
     'passkey_replaces_password': True,

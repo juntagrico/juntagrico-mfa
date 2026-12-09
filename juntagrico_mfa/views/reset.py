@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from django_otp import login as otp_login
 from juntagrico.config import Config
 
-from juntagrico_mfa import mailer, reauth
+from juntagrico_mfa import backends, mailer, reauth
 from juntagrico_mfa.forms import MfaPasswordResetForm, MfaSetPasswordForm
 
 
@@ -36,7 +36,7 @@ class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
         response = super().form_valid(form)
         if form.backup_device is not None:
             # new password and backup code: logged in and verified, to add a new passkey
-            auth_login(self.request, form.user, backend='juntagrico.util.auth.AuthenticateWithEmail')
+            auth_login(self.request, form.user, backend=backends.PATH)
             otp_login(self.request, form.backup_device)
             reauth.mark(self.request)
             mailer.security_notice(form.user.member, 'backup_code_used')

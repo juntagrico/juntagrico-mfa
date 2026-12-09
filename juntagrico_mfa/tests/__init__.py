@@ -77,11 +77,11 @@ class MfaTestCase(JuntagricoTestCase):
 
     # login
 
-    BACKEND = 'juntagrico.util.auth.AuthenticateWithEmail'
+    BACKEND = 'juntagrico_mfa.backends.MfaBackend'
 
     def login(self, member, verified=True, fresh=True):
         """
-        Log in like force_login (with the backend of juntagrico, not the first one of the settings, e.g. axes).
+        Log in like force_login (with the backend of juntagrico-mfa, not the first one of the settings, e.g. axes).
         verified: with the second factor, fresh: confirmed for changes of the login.
         """
         self.client.force_login(member.user, backend=self.BACKEND)

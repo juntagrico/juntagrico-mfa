@@ -52,9 +52,10 @@ MIDDLEWARE = [
 
 AUTHENTICATION_BACKENDS = (
     # 'axes.backends.AxesStandaloneBackend',  # if you use django-axes, first
-    # login with passkeys. Before AuthenticateWithEmail: refuses the password of accounts with a passkey
-    'juntagrico_mfa.backends.PasskeyBackend',
-    'juntagrico.util.auth.AuthenticateWithEmail',
+    # login with passkeys, and with the password backends of JUNTAGRICO_MFA['auth_backends']
+    # (default: AuthenticateWithEmail of juntagrico). Replaces them here: they refuse accounts with a passkey
+    'juntagrico_mfa.backends.MfaBackend',
+    # backends that a passkey does not replace, e.g. with tokens
 )
 
 # Passkeys (django-otp-webauthn): the domain of your juntagrico, without protocol and port
@@ -62,6 +63,10 @@ OTP_WEBAUTHN_RP_ID = 'my.example.org'
 OTP_WEBAUTHN_RP_NAME = 'My cooperative'
 OTP_WEBAUTHN_ALLOWED_ORIGINS = ['https://my.example.org']
 ```
+
+`MfaBackend` checks the password with the backends of the setting `auth_backends`. If one of them accepts the
+password of an account with a passkey, the login is refused. Sessions and permissions also come from these backends.
+Don't put them into `AUTHENTICATION_BACKENDS` too: there, they would accept the password. `manage.py check` tells.
 
 Passkeys only work on HTTPS and on `localhost`, not on IP addresses like `127.0.0.1`.
 Changing `OTP_WEBAUTHN_RP_ID` later makes all passkeys invalid.
@@ -90,6 +95,8 @@ JUNTAGRICO_MFA = {
     'totp': True,  # authenticator app
     'passkey': True,
     'backup_codes': True,
+    # the password backends, instead of in AUTHENTICATION_BACKENDS (see above): a passkey replaces them
+    'auth_backends': ['juntagrico.util.auth.AuthenticateWithEmail'],
     # accounts with a passkey can't log in with only their password. False e.g. on staging, to test with passwords
     'passkey_replaces_password': True,
     # invite members without a method on the start page
