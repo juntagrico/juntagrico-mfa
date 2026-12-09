@@ -688,3 +688,58 @@ msgstr "O código está errado."
 
 msgid "Das Passwort stimmt nicht."
 msgstr "A palavra-passe está errada."
+
+msgid "Methode"
+msgstr "Método"
+
+msgid "Keine"
+msgstr "Nenhum"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Vorgeschrieben"
+msgstr "Obrigatória"
+
+msgid "Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Repor a autenticação de dois fatores"
+
+msgid "Die Backup-Codes deines Kontos wurden gelöscht."
+msgstr "Os códigos de recuperação da tua conta foram eliminados."
+
+msgid ""
+"Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt:"
+" Passkeys, Authenticator-App und Backup-Codes sind entfernt. Du meldest dich "
+"wieder mit deinem Passwort an."
+msgstr ""
+"A administração repôs a autenticação de dois fatores da tua conta: as chaves "
+"de acesso, a aplicação de autenticação e os códigos de recuperação foram "
+"removidos. Voltas a iniciar sessão com a tua palavra-passe."
+
+msgid "Zwei-Faktor-Anmeldungen"
+msgstr "Autenticações de dois fatores"
+
+msgid "Kann die Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Pode repor a autenticação de dois fatores"
+
+msgid ""
+"Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten "
+"werden entfernt und alle ihre Sitzungen beendet. Sie melden sich danach "
+"wieder mit dem Passwort an und bekommen eine E-Mail. Ist die Zwei-Faktor-"
+"Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine"
+" neue Methode ein."
+msgstr ""
+"Todas as chaves de acesso, a aplicação de autenticação e os códigos de "
+"recuperação destas contas são removidos e todas as suas sessões terminadas. "
+"Depois voltam a iniciar sessão com a palavra-passe e recebem um e-mail. Se a "
+"autenticação de dois fatores for obrigatória para elas, configuram um novo "
+"método no próximo início de sessão."
+
+msgid "Zurücksetzen"
+msgstr "Repor"
+
+#, python-brace-format
+msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
+msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
+msgstr[0] "A autenticação de dois fatores de {count} conta está reposta."
+msgstr[1] "A autenticação de dois fatores de {count} contas está reposta."

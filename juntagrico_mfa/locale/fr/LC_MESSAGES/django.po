@@ -691,3 +691,60 @@ msgstr "Le code est incorrect."
 
 msgid "Das Passwort stimmt nicht."
 msgstr "Le mot de passe est incorrect."
+
+msgid "Methode"
+msgstr "Méthode"
+
+msgid "Keine"
+msgstr "Aucune"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Vorgeschrieben"
+msgstr "Obligatoire"
+
+msgid "Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Réinitialiser l'authentification à deux facteurs"
+
+msgid "Die Backup-Codes deines Kontos wurden gelöscht."
+msgstr "Les codes de secours de ton compte ont été supprimés."
+
+msgid ""
+"Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt:"
+" Passkeys, Authenticator-App und Backup-Codes sind entfernt. Du meldest dich "
+"wieder mit deinem Passwort an."
+msgstr ""
+"L'administration a réinitialisé l'authentification à deux facteurs de ton "
+"compte : les clés d'accès, l'application d'authentification et les codes de "
+"secours sont supprimés. Tu te connectes de nouveau avec ton mot de passe."
+
+msgid "Zwei-Faktor-Anmeldungen"
+msgstr "Authentifications à deux facteurs"
+
+msgid "Kann die Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Peut réinitialiser l'authentification à deux facteurs"
+
+msgid ""
+"Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten "
+"werden entfernt und alle ihre Sitzungen beendet. Sie melden sich danach "
+"wieder mit dem Passwort an und bekommen eine E-Mail. Ist die Zwei-Faktor-"
+"Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine"
+" neue Methode ein."
+msgstr ""
+"Toutes les clés d'accès, l'application d'authentification et les codes de "
+"secours de ces comptes sont supprimés et toutes leurs sessions terminées. Ils"
+" se connectent ensuite de nouveau avec leur mot de passe et reçoivent un "
+"e-mail. Si l'authentification à deux facteurs est obligatoire pour eux, ils "
+"configurent une nouvelle méthode lors de leur prochaine connexion."
+
+msgid "Zurücksetzen"
+msgstr "Réinitialiser"
+
+#, python-brace-format
+msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
+msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
+msgstr[0] ""
+"L'authentification à deux facteurs de {count} compte est réinitialisée."
+msgstr[1] ""
+"L'authentification à deux facteurs de {count} comptes est réinitialisée."
