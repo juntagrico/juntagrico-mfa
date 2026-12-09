@@ -1,9 +1,14 @@
 from django import template
 
-from juntagrico_mfa import conf, methods
+from juntagrico_mfa import conf, methods, passkey_names
 from juntagrico_mfa.views import is_impersonating
 
 register = template.Library()
+
+
+@register.filter
+def passkey_name(passkey):
+    return passkey_names.display_name(passkey)
 
 
 @register.simple_tag

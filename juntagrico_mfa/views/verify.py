@@ -2,9 +2,9 @@
 The second step of the login with the password: verify a second factor.
 """
 from django.contrib import messages
-from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django_otp import login as otp_login
@@ -12,6 +12,7 @@ from django_otp import login as otp_login
 from juntagrico_mfa import attempts, mailer, methods, reauth
 from juntagrico_mfa.forms import THROTTLED, CodeForm, PasswordConfirmForm
 from juntagrico_mfa.models import BackupCodeDevice
+from juntagrico_mfa import views
 from juntagrico_mfa.views import safe_next
 
 LOCKED = gettext_lazy('Zu viele falsche Versuche. Bitte versuche es später nochmals.')
@@ -58,9 +59,7 @@ def verify(request):
     form = CodeForm(request.POST or None)
     if form.is_valid():
         if attempts.is_locked(request, user):
-            logout(request)
-            messages.error(request, LOCKED)
-            return redirect('login')
+            return locked_out(request)
         try:
             device = verify_code(user, form.cleaned_data['code'])
         except Throttled:
@@ -82,9 +81,7 @@ def verify(request):
             attempts.failed(request, user)
             form.add_error('code', _('Der Code stimmt nicht.'))
         if attempts.is_locked(request, user):
-            logout(request)
-            messages.error(request, LOCKED)
-            return redirect('login')
+            return locked_out(request)
     return render(request, 'juntagrico_mfa/verify.html', {
         'form': form,
         'next': next_url,
@@ -95,9 +92,21 @@ def verify(request):
 
 
 def locked_out(request):
-    logout(request)
-    messages.error(request, LOCKED)
-    return redirect('login')
+    return views.logged_out(request, 'locked')
+
+
+LOGGED_OUT = {
+    'locked': ('danger', LOCKED),
+    'session-ended': ('warning', gettext_lazy('Deine Sitzung wurde beendet. Bitte melde dich neu an.')),
+}
+
+
+def logged_out(request, reason):
+    """Why the session was logged out"""
+    if reason not in LOGGED_OUT:
+        raise Http404
+    level, message = LOGGED_OUT[reason]
+    return render(request, 'juntagrico_mfa/logged_out.html', {'level': level, 'message': message})
 
 
 @login_required

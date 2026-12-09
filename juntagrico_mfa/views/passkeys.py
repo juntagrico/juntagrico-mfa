@@ -3,6 +3,7 @@ The WebAuthn ceremonies of django-otp-webauthn, with the conditions of juntagric
 """
 import json
 
+from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 from django_otp_webauthn import exceptions, views
 from juntagrico.config import Config
@@ -87,6 +88,8 @@ class CompleteCredentialRegistrationView(RegistrationMixin, views.CompleteCreden
         reauth.mark(self.request)
         mailer.security_notice(self.request.user.member, 'passkey_added', passkey.name if passkey else '',
                                passkey=passkey.pk if passkey else None)
+        # shown after the reload of the page
+        messages.success(self.request, _('Der Passkey ist eingerichtet.'))
         return response
 
 

@@ -1,6 +1,7 @@
 from django.contrib.auth.models import Group, Permission
 from django.test import override_settings
 from django.urls import reverse
+from juntagrico.entity.depot import DepotCoordinator
 from juntagrico.entity.jobs import ActivityArea, AreaCoordinator
 
 from . import NOBODY, MfaTestCase, mfa_settings
@@ -18,14 +19,9 @@ class RequiredTests(MfaTestCase):
     def assertNotRequired(self, member):
         self.assertGet(reverse('home'), member=member)
 
-    def test_not_required(self):
-        # testsettings: nobody
-        self.assertNotRequired(self.admin)
-
     @override_settings(JUNTAGRICO_MFA={})
-    def test_default_admins(self):
-        # admins see the addresses of all members
-        self.assertSetupRequired(self.admin)
+    def test_not_required_by_default(self):
+        self.assertNotRequired(self.admin)
 
     @required(area_coordinators=True)
     def test_area_coordinators(self):
@@ -34,6 +30,18 @@ class RequiredTests(MfaTestCase):
         self.assertNotRequired(self.member2)
         AreaCoordinator.objects.filter(member=self.member2).update(can_view_member=True)
         self.assertSetupRequired(self.member2)
+
+    @required(depot_coordinators=True)
+    def test_depot_coordinators(self):
+        DepotCoordinator.objects.create(depot=self.depot, member=self.member2, can_view_member=False)
+        self.assertNotRequired(self.member2)
+        DepotCoordinator.objects.filter(member=self.member2).update(can_view_member=True)
+        self.assertSetupRequired(self.member2)
+
+    @required(area_coordinators=True)
+    def test_depot_coordinators_not_area_coordinators(self):
+        DepotCoordinator.objects.create(depot=self.depot, member=self.member2, can_view_member=True)
+        self.assertNotRequired(self.member2)
 
     @required(superusers=True)
     def test_superusers(self):
@@ -72,6 +80,12 @@ class RequiredTests(MfaTestCase):
         self.assertContains(response, 'vorgeschrieben')
         self.assertGet(reverse('mfa-totp-setup'), member=self.admin)
         self.assertEqual(self.client.post(reverse('otp_webauthn:credential-registration-begin')).status_code, 200)
+
+    @required(superusers=True)
+    def test_redirect_explained_once(self):
+        self.login(self.admin)
+        response = self.client.get(reverse('home'), follow=True)
+        self.assertContains(response, 'vorgeschrieben', count=1)
 
     @required(superusers=True)
     def test_fulfilled_with_method(self):
@@ -149,7 +163,7 @@ class MembershipPageTests(MfaTestCase):
         self.assertContains(response, f'href="{reverse("mfa")}"')
         self.assertContains(response, 'Noch nicht eingerichtet')
         self.create_passkey(self.member)
-        self.assertContains(self.assertGet(reverse('profile')), 'Eingerichtet.')
+        self.assertContains(self.assertGet(reverse('profile')), 'mfa-set-up')
 
     def test_no_menu_entry(self):
         response = self.assertGet(reverse('home'))

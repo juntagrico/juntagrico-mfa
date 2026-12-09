@@ -21,13 +21,11 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Autenticación de dos factores"
 
-#, python-brace-format
 msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
-"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
 msgstr ""
 "Tu cuenta tiene configurada una clave de acceso. Inicia sesión con la clave "
-"de acceso. Si ya no tienes acceso a ella, contacta con {contact}."
+"de acceso."
 
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Espera un momento antes del siguiente intento."
@@ -94,12 +92,8 @@ msgstr "Cambio desconocido en un inicio de sesión"
 msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
 msgstr "Tu sesión ha finalizado. Vuelve a iniciar sesión."
 
-msgid ""
-"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
-"vorgeschrieben."
-msgstr ""
-"Configura primero la autenticación de dos factores. Es obligatoria para tu "
-"cuenta."
+msgid "Zur Anmeldung"
+msgstr "Ir al inicio de sesión"
 
 msgid "Backup-Codes"
 msgstr "Códigos de respaldo"
@@ -124,8 +118,8 @@ msgid ""
 "Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
 msgstr "Tu contraseña ya no se usa mientras tengas una clave de acceso."
 
-msgid "Eingerichtet."
-msgstr "Configurada."
+msgid "Eingerichtet"
+msgstr "Configurado"
 
 msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
 msgstr ""
@@ -420,11 +414,10 @@ msgid "Authenticator-App"
 msgstr "Aplicación de autenticación"
 
 msgid ""
-"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
-"Authenticator-App."
+"Nach dem Passwort fragen wir nach dem Code aus deiner Authenticator-App."
 msgstr ""
-"Configurada. Después de tu contraseña, te pedimos el código de tu aplicación"
-" de autenticación."
+"Después de tu contraseña, te pedimos el código de tu aplicación de "
+"autenticación."
 
 msgid ""
 "Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
@@ -530,11 +523,11 @@ msgstr ""
 "estará entonces menos protegida."
 
 msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
-"Passwort an."
+"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
+"der Authenticator-App an."
 msgstr ""
-"Esta es tu última clave de acceso: después volverás a iniciar sesión con tu "
-"contraseña."
+"Esta es tu última clave de acceso: después iniciarás sesión con tu contraseña"
+" y la aplicación de autenticación."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "Para ello, establece una nueva contraseña."
@@ -573,6 +566,40 @@ msgstr "Cancelar y cerrar sesión"
 
 msgid "Die Authenticator-App ist eingerichtet."
 msgstr "La aplicación de autenticación está configurada."
+
+msgid "Der Passkey ist eingerichtet."
+msgstr "La clave de acceso está configurada."
+
+msgid "Apple Passwörter"
+msgstr "Contraseñas de Apple"
+
+msgid "Google Passwortmanager"
+msgstr "Gestor de contraseñas de Google"
+
+#, python-brace-format
+msgid "{browser} auf {system}"
+msgstr "{browser} en {system}"
+
+msgid "Passkey"
+msgstr "Clave de acceso"
+
+msgid "Umbenennen"
+msgstr "Cambiar nombre"
+
+msgid "Passkey umbenennen"
+msgstr "Cambiar el nombre de la clave de acceso"
+
+msgid ""
+"Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät."
+msgstr ""
+"Ponle a la clave de acceso un nombre con el que la reconozcas, p. ej. el "
+"dispositivo."
+
+msgid "Speichern"
+msgstr "Guardar"
+
+msgid "Der Name ist gespeichert."
+msgstr "El nombre está guardado."
 
 msgid ""
 "Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "

@@ -3,7 +3,7 @@ from django.contrib.auth.forms import SetPasswordForm
 from django.utils.translation import gettext_lazy as _
 from juntagrico.util.auth import JuntagricoPasswordResetForm
 
-from juntagrico_mfa import attempts, mailer, methods
+from juntagrico_mfa import attempts, mailer, methods, passkey_names
 
 
 THROTTLED = _('Bitte warte einen Moment vor dem nächsten Versuch.')
@@ -14,6 +14,14 @@ class CodeForm(forms.Form):
         label=_('Code'),
         max_length=20,
         widget=forms.TextInput(attrs={'autocomplete': 'one-time-code', 'autofocus': True, 'class': 'form-control'}),
+    )
+
+
+class PasskeyNameForm(forms.Form):
+    name = forms.CharField(
+        label=_('Name'),
+        max_length=passkey_names.MAX_LENGTH,
+        widget=forms.TextInput(attrs={'autofocus': True, 'class': 'form-control'}),
     )
 
 

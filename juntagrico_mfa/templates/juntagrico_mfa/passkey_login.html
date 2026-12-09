@@ -3,6 +3,7 @@
 {% comment %}
     Login with a passkey. The script of django-otp-webauthn replaces the placeholder with one of the templates.
     With username_field, the browser also offers the passkeys in the email field (autocomplete="webauthn").
+    With cancel_url, a link "Abbrechen" follows the button.
 {% endcomment %}
 <div class="form-group row passkey-login">
     <div class="{% if offset %}offset-md-3 {% endif %}col-md-6">
@@ -11,10 +12,12 @@
             <button type="button" id="passkey-verification-button" class="btn btn-outline-success">
                 <i class="bi bi-key mr-1"></i>{{ label|default:_("Mit Passkey anmelden") }}
             </button>
+            {% if cancel_url %}<a href="{{ cancel_url }}" class="btn">{% trans "Abbrechen" %}</a>{% endif %}
             <div id="passkey-verification-status-message" class="mt-2 text-danger" role="alert"></div>
         </template>
         <template id="passkey-verification-unavailable-template">
             <span class="text-muted">{% trans "Dein Browser unterstützt keine Passkeys." %}</span>
+            {% if cancel_url %}<a href="{{ cancel_url }}" class="btn">{% trans "Abbrechen" %}</a>{% endif %}
         </template>
     </div>
 </div>

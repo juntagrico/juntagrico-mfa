@@ -13,14 +13,14 @@ DEFAULTS = {
     'passkey_replaces_password': True,
     # invite members without a method on the start page
     'invitation': True,
-    # members that must set up a method. Any of these conditions:
+    # members that must set up a method. Any of these conditions, nobody by default:
     'required_for': {
-        # admins see the addresses of all members
-        'superusers': True,
-        'staff': True,
-        'permissions': True,  # members with any permission, directly or by a group
+        'superusers': False,
+        'staff': False,
+        'permissions': False,  # members with any permission, directly or by a group
         'groups': [],  # names of groups
-        'area_coordinators': True,  # coordinators of activity areas that can see the members
+        'area_coordinators': False,  # coordinators of activity areas that can see the members
+        'depot_coordinators': False,  # coordinators of depots that can see the members
     },
     'backup_code_count': 10,
     # seconds a confirmation with a method (or the password, without methods) is valid for changes of the login

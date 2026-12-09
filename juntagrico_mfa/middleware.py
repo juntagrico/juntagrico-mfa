@@ -1,14 +1,12 @@
 from urllib.parse import urlencode
 
-from django.contrib import messages
-from django.contrib.auth import logout
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve, reverse
-from django.utils.translation import gettext as _
 from juntagrico.config import Config
 from juntagrico.middleware import view_match
 
 from juntagrico_mfa import methods, sessions
+from juntagrico_mfa.views import logged_out
 
 
 class MfaMiddleware:
@@ -34,9 +32,7 @@ class MfaMiddleware:
     def check(self, request):
         user = request.user
         if user.is_authenticated and sessions.is_ended(request, getattr(request, 'impersonator', None) or user):
-            logout(request)
-            messages.warning(request, _('Deine Sitzung wurde beendet. Bitte melde dich neu an.'))
-            return redirect('login')
+            return logged_out(request, 'session-ended')
         if not user.is_authenticated or getattr(request, 'impersonator', None) is not None:
             # the impersonator verified themself
             return None
@@ -45,9 +41,7 @@ class MfaMiddleware:
                 return redirect(self.url('mfa-verify', request))
         elif methods.is_required(user) and not methods.has_method(user):
             if not self.allowed(request, self.setup_allowed):
-                messages.warning(request, _(
-                    'Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto vorgeschrieben.'
-                ))
+                # the page tells why
                 return redirect(self.url('mfa', request))
         return None
 

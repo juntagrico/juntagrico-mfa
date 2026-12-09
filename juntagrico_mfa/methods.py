@@ -76,8 +76,12 @@ def is_required(user):
     groups = required_for['groups']
     if groups and user.groups.filter(name__in=groups).exists():
         return True
-    return required_for['area_coordinators'] and hasattr(user, 'member') and user.member.area_access.filter(
-        can_view_member=True).exists()
+    member = getattr(user, 'member', None)
+    if member is None:
+        return False
+    if required_for['area_coordinators'] and member.area_access.filter(can_view_member=True).exists():
+        return True
+    return required_for['depot_coordinators'] and member.depot_access.filter(can_view_member=True).exists()
 
 
 def strong_methods_count(user):
@@ -94,15 +98,14 @@ def removal(user, method):
     """
     What removing one method (TOTP or PASSKEY) means:
     'refused': the last method of a member that must use one, it can only be replaced
-    'new_password': the password is used again (no method left, or the last passkey of a passwordless account):
-                    the member must set a new password
+    'new_password': no method is left and the password alone is used again: the member must set a new password
     'ok': the other methods stay
     """
     last = strong_methods_count(user) <= 1
     if last and is_required(user):
         return 'refused'
-    last_passkey = method == PASSKEY and passkeys(user).count() <= 1
-    if last or (last_passkey and password_replaced(user)):
+    if last:
+        # with another method left, the password alone is not enough: it may stay
         return 'new_password'
     return 'ok'
 

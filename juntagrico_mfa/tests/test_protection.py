@@ -118,17 +118,13 @@ class LastMethodTests(MfaTestCase):
         self.assertNotContains(response, 'new_password1')
 
     def test_last_passkey_of_passwordless_account(self):
-        # the authenticator app stays, but the password is used again: a new one
+        # the password is used again, but with the authenticator app: no new one
         passkey = self.create_passkey(self.member)
         self.create_totp(self.member)
         response = self.assertGet(reverse('mfa-passkey-delete', args=[passkey.pk]))
         self.assertContains(response, 'Das ist dein letzter Passkey')
-        self.assertContains(response, 'new_password1')
-        response = self.client.post(reverse('mfa-passkey-delete', args=[passkey.pk]),
-                                    {'new_password1': NEW_PASSWORD, 'new_password2': 'other'})
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
-        self.client.post(reverse('mfa-passkey-delete', args=[passkey.pk]), NEW_PASSWORDS)
+        self.assertNotContains(response, 'new_password1')
+        self.client.post(reverse('mfa-passkey-delete', args=[passkey.pk]))
         self.assertFalse(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
         self.assertTrue(TOTPDevice.objects.filter(user=self.member.user).exists())
         # still logged in
@@ -179,8 +175,9 @@ class SessionTests(MfaTestCase):
         self.client.post(reverse('mfa-passkey-delete', args=[passkey.pk]))
         # this session stays, still verified
         self.assertEqual(self.client.get(reverse('mfa')).status_code, 200)
-        response = other.get(reverse('home'))
-        self.assertRedirects(response, reverse('login'), fetch_redirect_response=False)
+        response = other.get(reverse('home'), follow=True)
+        # explained right away: the login page of juntagrico shows no messages
+        self.assertContains(response, 'Deine Sitzung wurde beendet')
         self.assertNotIn('_auth_user_id', other.session)
 
     def test_old_sessions_join(self):
@@ -236,7 +233,8 @@ class NotMeTests(MfaTestCase):
         attacker = self.client
         self.client = self.client_class()
         self.client.post(url)
-        self.assertRedirects(attacker.get(reverse('mfa')), reverse('login'), fetch_redirect_response=False)
+        self.assertContains(attacker.get(reverse('mfa'), follow=True), 'Deine Sitzung wurde beendet')
+        self.assertNotIn('_auth_user_id', attacker.session)
 
     def test_backup_codes(self):
         self.create_passkey(self.member)
