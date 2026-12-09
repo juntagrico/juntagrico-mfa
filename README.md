@@ -30,7 +30,7 @@ Based on [django-otp](https://github.com/django-otp/django-otp) and
 
 ## Installation
 
-Requires the login hooks of juntagrico 2.1.3. Until its release: juntagrico from the branch `feature/mfa-hooks`.
+Requires juntagrico 2.1.3 or later (login hooks).
 
     pip install juntagrico-mfa
 
@@ -225,11 +225,10 @@ no messages, they would only appear after the next login. The password of an acc
 
 ## Development
 
-Needs a checkout of juntagrico next to this repository (`../juntagrico`), on the branch `feature/mfa-hooks`
-until juntagrico 2.1.3 is released.
-
     python -m venv .venv
     .venv/bin/pip install -r requirements.txt
+    # optional, to develop with a checkout of juntagrico next to this repository
+    .venv/bin/pip install -e ../juntagrico
     .venv/bin/python manage.py migrate
     .venv/bin/python manage.py runserver localhost:8000
 
