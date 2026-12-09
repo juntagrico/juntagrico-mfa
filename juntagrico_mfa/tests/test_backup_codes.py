@@ -1,4 +1,5 @@
 from unittest import skipIf, skipUnless
+from unittest.mock import patch
 
 from django.apps import apps
 from django.test import override_settings
@@ -154,6 +155,18 @@ class AxesTests(MfaTestCase):
         self.password_login(self.member)
         self.assertIsNone(self.logged_in_user_id())
         self.assertEqual(BackupCode.objects.filter(device__user=self.member.user).count(), len(codes))
+
+    def test_locked_explained_once(self):
+        # the login page of juntagrico shows no messages: the explanation must not appear after the next login
+        device = self.create_totp(self.member)
+        self.password_login(self.member)
+        with patch('juntagrico_mfa.attempts.is_locked', return_value=True):
+            response = self.client.post(reverse('mfa-verify'), {'code': '123456'}, follow=True)
+        self.assertContains(response, 'Zu viele falsche Versuche')
+        self.assertIsNone(self.logged_in_user_id())
+        self.password_login(self.member)
+        response = self.client.post(reverse('mfa-verify'), {'code': self.totp_code(device)}, follow=True)
+        self.assertNotContains(response, 'Zu viele falsche Versuche')
 
     def test_lockout_on_reset(self):
         from django.contrib.auth.tokens import default_token_generator

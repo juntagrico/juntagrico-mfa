@@ -21,13 +21,11 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Authentification à deux facteurs"
 
-#, python-brace-format
 msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
-"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
 msgstr ""
 "Une clé d'accès est configurée pour ton compte. Connecte-toi avec la clé "
-"d'accès. Si tu n'y as plus accès, contacte {contact}."
+"d'accès."
 
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Attends un moment avant le prochain essai."
@@ -94,12 +92,8 @@ msgstr "Modification inconnue d'une connexion"
 msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
 msgstr "Ta session a été fermée. Reconnecte-toi."
 
-msgid ""
-"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
-"vorgeschrieben."
-msgstr ""
-"Configure d'abord l'authentification à deux facteurs. Elle est obligatoire "
-"pour ton compte."
+msgid "Zur Anmeldung"
+msgstr "Aller à la connexion"
 
 msgid "Backup-Codes"
 msgstr "Codes de secours"
@@ -124,8 +118,8 @@ msgid ""
 "Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
 msgstr "Ton mot de passe n'est plus utilisé tant que tu as une clé d'accès."
 
-msgid "Eingerichtet."
-msgstr "Configurée."
+msgid "Eingerichtet"
+msgstr "Configuré"
 
 msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
 msgstr ""
@@ -421,11 +415,10 @@ msgid "Authenticator-App"
 msgstr "Application d'authentification"
 
 msgid ""
-"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
-"Authenticator-App."
+"Nach dem Passwort fragen wir nach dem Code aus deiner Authenticator-App."
 msgstr ""
-"Configurée. Après ton mot de passe, nous te demandons le code de ton "
-"application d'authentification."
+"Après ton mot de passe, nous te demandons le code de ton application "
+"d'authentification."
 
 msgid ""
 "Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
@@ -530,11 +523,11 @@ msgstr ""
 "compte sera alors moins bien protégé."
 
 msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
-"Passwort an."
+"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
+"der Authenticator-App an."
 msgstr ""
-"C'est ta dernière clé d'accès : ensuite, tu te connecteras de nouveau avec "
-"ton mot de passe."
+"C'est ta dernière clé d'accès : ensuite, tu te connecteras avec ton mot de "
+"passe et l'application d'authentification."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "Pour cela, définis un nouveau mot de passe."
@@ -572,6 +565,40 @@ msgstr "Annuler et se déconnecter"
 
 msgid "Die Authenticator-App ist eingerichtet."
 msgstr "L'application d'authentification est configurée."
+
+msgid "Der Passkey ist eingerichtet."
+msgstr "La clé d'accès est configurée."
+
+msgid "Apple Passwörter"
+msgstr "Mots de passe Apple"
+
+msgid "Google Passwortmanager"
+msgstr "Gestionnaire de mots de passe de Google"
+
+#, python-brace-format
+msgid "{browser} auf {system}"
+msgstr "{browser} sur {system}"
+
+msgid "Passkey"
+msgstr "Clé d'accès"
+
+msgid "Umbenennen"
+msgstr "Renommer"
+
+msgid "Passkey umbenennen"
+msgstr "Renommer la clé d'accès"
+
+msgid ""
+"Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät."
+msgstr ""
+"Donne à la clé d'accès un nom qui te permet de la reconnaître, p. ex. "
+"l'appareil."
+
+msgid "Speichern"
+msgstr "Enregistrer"
+
+msgid "Der Name ist gespeichert."
+msgstr "Le nom est enregistré."
 
 msgid ""
 "Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "

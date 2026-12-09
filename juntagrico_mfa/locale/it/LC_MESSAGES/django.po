@@ -21,13 +21,9 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Autenticazione a due fattori"
 
-#, python-brace-format
 msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
-"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
-msgstr ""
-"Per il tuo account è configurata una passkey. Accedi con la passkey. Se non "
-"hai più accesso, rivolgiti a {contact}."
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
+msgstr "Per il tuo account è configurata una passkey. Accedi con la passkey."
 
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Attendi un momento prima del prossimo tentativo."
@@ -94,12 +90,8 @@ msgstr "Modifica sconosciuta a un accesso"
 msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
 msgstr "La tua sessione è stata chiusa. Accedi di nuovo."
 
-msgid ""
-"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
-"vorgeschrieben."
-msgstr ""
-"Configura prima l'autenticazione a due fattori. È obbligatoria per il tuo "
-"account."
+msgid "Zur Anmeldung"
+msgstr "Vai all'accesso"
 
 msgid "Backup-Codes"
 msgstr "Codici di backup"
@@ -124,8 +116,8 @@ msgid ""
 "Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
 msgstr "La tua password non viene più usata finché hai una passkey."
 
-msgid "Eingerichtet."
-msgstr "Configurata."
+msgid "Eingerichtet"
+msgstr "Configurato"
 
 msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
 msgstr ""
@@ -418,11 +410,9 @@ msgid "Authenticator-App"
 msgstr "App di autenticazione"
 
 msgid ""
-"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
-"Authenticator-App."
+"Nach dem Passwort fragen wir nach dem Code aus deiner Authenticator-App."
 msgstr ""
-"Configurata. Dopo la password ti chiediamo il codice della tua app di "
-"autenticazione."
+"Dopo la password ti chiediamo il codice della tua app di autenticazione."
 
 msgid ""
 "Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
@@ -526,10 +516,11 @@ msgstr ""
 " meno protetto."
 
 msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
-"Passwort an."
+"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
+"der Authenticator-App an."
 msgstr ""
-"Questa è la tua ultima passkey: dopo accederai di nuovo con la password."
+"Questa è la tua ultima passkey: dopo accederai con la password e l'app di "
+"autenticazione."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "Per farlo, imposta una nuova password."
@@ -567,6 +558,38 @@ msgstr "Annulla ed esci"
 
 msgid "Die Authenticator-App ist eingerichtet."
 msgstr "L'app di autenticazione è configurata."
+
+msgid "Der Passkey ist eingerichtet."
+msgstr "La passkey è configurata."
+
+msgid "Apple Passwörter"
+msgstr "Password di Apple"
+
+msgid "Google Passwortmanager"
+msgstr "Gestore delle password di Google"
+
+#, python-brace-format
+msgid "{browser} auf {system}"
+msgstr "{browser} su {system}"
+
+msgid "Passkey"
+msgstr "Passkey"
+
+msgid "Umbenennen"
+msgstr "Rinomina"
+
+msgid "Passkey umbenennen"
+msgstr "Rinomina passkey"
+
+msgid ""
+"Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät."
+msgstr "Dai alla passkey un nome con cui riconoscerla, p. es. il dispositivo."
+
+msgid "Speichern"
+msgstr "Salva"
+
+msgid "Der Name ist gespeichert."
+msgstr "Il nome è salvato."
 
 msgid ""
 "Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "

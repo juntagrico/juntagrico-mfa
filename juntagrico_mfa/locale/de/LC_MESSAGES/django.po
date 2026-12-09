@@ -21,10 +21,8 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr ""
 
-#, python-brace-format
 msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
-"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
 msgstr ""
 
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
@@ -88,9 +86,7 @@ msgstr ""
 msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
 msgstr ""
 
-msgid ""
-"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
-"vorgeschrieben."
+msgid "Zur Anmeldung"
 msgstr ""
 
 msgid "Backup-Codes"
@@ -114,7 +110,7 @@ msgid ""
 "Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
 msgstr ""
 
-msgid "Eingerichtet."
+msgid "Eingerichtet"
 msgstr ""
 
 msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
@@ -355,8 +351,7 @@ msgid "Authenticator-App"
 msgstr ""
 
 msgid ""
-"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
-"Authenticator-App."
+"Nach dem Passwort fragen wir nach dem Code aus deiner Authenticator-App."
 msgstr ""
 
 msgid ""
@@ -445,8 +440,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
-"Passwort an."
+"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
+"der Authenticator-App an."
 msgstr ""
 
 msgid "Setze dazu ein neues Passwort."
@@ -480,6 +475,38 @@ msgid "Abbrechen und abmelden"
 msgstr ""
 
 msgid "Die Authenticator-App ist eingerichtet."
+msgstr ""
+
+msgid "Der Passkey ist eingerichtet."
+msgstr ""
+
+msgid "Apple Passwörter"
+msgstr ""
+
+msgid "Google Passwortmanager"
+msgstr ""
+
+#, python-brace-format
+msgid "{browser} auf {system}"
+msgstr ""
+
+msgid "Passkey"
+msgstr ""
+
+msgid "Umbenennen"
+msgstr ""
+
+msgid "Passkey umbenennen"
+msgstr ""
+
+msgid ""
+"Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät."
+msgstr ""
+
+msgid "Speichern"
+msgstr ""
+
+msgid "Der Name ist gespeichert."
 msgstr ""
 
 msgid ""

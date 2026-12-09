@@ -21,13 +21,9 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Two-factor authentication"
 
-#, python-brace-format
 msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
-"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
-msgstr ""
-"A passkey is set up for your account. Log in with the passkey. If you no "
-"longer have access to it, contact {contact}."
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
+msgstr "A passkey is set up for your account. Log in with the passkey."
 
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Please wait a moment before trying again."
@@ -92,12 +88,8 @@ msgstr "Unknown change to a login"
 msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
 msgstr "Your session was ended. Please log in again."
 
-msgid ""
-"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
-"vorgeschrieben."
-msgstr ""
-"Please set up two-factor authentication first. It is mandatory for your "
-"account."
+msgid "Zur Anmeldung"
+msgstr "Go to login"
 
 msgid "Backup-Codes"
 msgstr "Backup codes"
@@ -122,8 +114,8 @@ msgid ""
 "Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
 msgstr "Your password is no longer used as long as you have a passkey."
 
-msgid "Eingerichtet."
-msgstr "Set up."
+msgid "Eingerichtet"
+msgstr "Set up"
 
 msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
 msgstr "Not set up yet. Protect your account, e.g. with a passkey."
@@ -409,11 +401,8 @@ msgid "Authenticator-App"
 msgstr "Authenticator app"
 
 msgid ""
-"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
-"Authenticator-App."
-msgstr ""
-"Set up. After your password, we ask for the code from your authenticator "
-"app."
+"Nach dem Passwort fragen wir nach dem Code aus deiner Authenticator-App."
+msgstr "After your password, we ask for the code from your authenticator app."
 
 msgid ""
 "Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
@@ -516,10 +505,11 @@ msgstr ""
 "protected."
 
 msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
-"Passwort an."
+"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
+"der Authenticator-App an."
 msgstr ""
-"This is your last passkey: afterwards you log in with your password again."
+"This is your last passkey: afterwards you log in with your password and the "
+"authenticator app."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "To do so, set a new password."
@@ -555,6 +545,38 @@ msgstr "Cancel and log out"
 
 msgid "Die Authenticator-App ist eingerichtet."
 msgstr "The authenticator app is set up."
+
+msgid "Der Passkey ist eingerichtet."
+msgstr "The passkey is set up."
+
+msgid "Apple Passwörter"
+msgstr "Apple Passwords"
+
+msgid "Google Passwortmanager"
+msgstr "Google Password Manager"
+
+#, python-brace-format
+msgid "{browser} auf {system}"
+msgstr "{browser} on {system}"
+
+msgid "Passkey"
+msgstr "Passkey"
+
+msgid "Umbenennen"
+msgstr "Rename"
+
+msgid "Passkey umbenennen"
+msgstr "Rename passkey"
+
+msgid ""
+"Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät."
+msgstr "Give the passkey a name you recognise it by, e.g. the device."
+
+msgid "Speichern"
+msgstr "Save"
+
+msgid "Der Name ist gespeichert."
+msgstr "The name is saved."
 
 msgid ""
 "Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "

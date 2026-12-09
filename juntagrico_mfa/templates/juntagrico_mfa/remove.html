@@ -9,16 +9,10 @@
             {% if name %}<p><strong>{{ name }}</strong></p>{% endif %}
             {% if form %}
                 <div class="alert alert-warning">
-                    {% if no_method_left %}
-                        {% blocktrans trimmed %}
-                            Das ist deine letzte Methode: danach meldest du dich wieder nur mit deinem Passwort an,
-                            und deine Backup-Codes werden ungültig. Dein Konto ist dann weniger gut geschützt.
-                        {% endblocktrans %}
-                    {% else %}
-                        {% blocktrans trimmed %}
-                            Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem Passwort an.
-                        {% endblocktrans %}
-                    {% endif %}
+                    {% blocktrans trimmed %}
+                        Das ist deine letzte Methode: danach meldest du dich wieder nur mit deinem Passwort an,
+                        und deine Backup-Codes werden ungültig. Dein Konto ist dann weniger gut geschützt.
+                    {% endblocktrans %}
                     {% blocktrans trimmed %}
                         Setze dazu ein neues Passwort.
                     {% endblocktrans %}
@@ -30,6 +24,13 @@
                         Deine anderen Methoden bleiben.
                     {% endblocktrans %}
                 </p>
+                {% if last_passkey %}
+                    <div class="alert alert-info">
+                        {% blocktrans trimmed %}
+                            Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und der Authenticator-App an.
+                        {% endblocktrans %}
+                    </div>
+                {% endif %}
             {% endif %}
             <p>{% trans "Alle anderen Sitzungen deines Kontos werden beendet." %}</p>
             <form method="post">

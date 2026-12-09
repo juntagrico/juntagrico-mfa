@@ -19,8 +19,8 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from juntagrico.config import Config
 from juntagrico.view_decorators import highlighted_menu
 
-from juntagrico_mfa import conf, mailer, methods, reauth, sessions
-from juntagrico_mfa.forms import BackupCodesConfirmForm, CodeForm, NewPasswordForm
+from juntagrico_mfa import conf, mailer, methods, passkey_names, reauth, sessions
+from juntagrico_mfa.forms import BackupCodesConfirmForm, CodeForm, NewPasswordForm, PasskeyNameForm
 from juntagrico_mfa.models import BackupCodeDevice, generate_code
 from juntagrico_mfa.views import is_impersonating, refuse_impersonating, safe_next
 
@@ -131,13 +131,31 @@ def passkey_delete(request, passkey_id):
     if refuse_impersonating(request):
         return redirect('mfa')
     passkey = get_object_or_404(methods.passkeys(request.user), pk=passkey_id)
-    return remove(request, methods.PASSKEY, methods.passkeys(request.user).filter(pk=passkey.pk), passkey.name)
+    return remove(request, methods.PASSKEY, methods.passkeys(request.user).filter(pk=passkey.pk),
+                  passkey_names.display_name(passkey))
+
+
+@login_required
+@method_required(methods.PASSKEY)
+@highlighted_menu('membership')
+def passkey_rename(request, passkey_id):
+    """Only the name: no confirmation needed"""
+    if refuse_impersonating(request):
+        return redirect('mfa')
+    passkey = get_object_or_404(methods.passkeys(request.user), pk=passkey_id)
+    form = PasskeyNameForm(request.POST or None, initial={'name': passkey_names.display_name(passkey)})
+    if form.is_valid():
+        passkey.name = form.cleaned_data['name']
+        passkey.save(update_fields=['name'])
+        messages.success(request, _('Der Name ist gespeichert.'))
+        return redirect('mfa')
+    return render(request, 'juntagrico_mfa/passkey_rename.html', {'form': form})
 
 
 @reauth.required()
 def remove(request, method, devices, name):
     """
-    Removes a method after a confirmation. If the password is used again afterwards, the member sets a new one.
+    Removes a method after a confirmation. If the password alone is used again afterwards, the member sets a new one.
     The last method of a member that must use one can only be replaced.
     """
     user = request.user
@@ -178,6 +196,9 @@ def remove(request, method, devices, name):
         'name': name,
         'form': form,
         'no_method_left': methods.strong_methods_count(user) <= 1,
+        # the password is accepted again, together with the remaining method
+        'last_passkey': method == methods.PASSKEY and methods.passkeys(user).count() <= 1
+        and methods.password_replaced(user),
     })
 
 

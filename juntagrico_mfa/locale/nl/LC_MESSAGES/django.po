@@ -21,14 +21,11 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Tweestapsverificatie"
 
-#, python-brace-format
 msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
-"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
 msgstr ""
 "Voor je account is een toegangssleutel ingesteld. Log in met de "
-"toegangssleutel. Heb je er geen toegang meer toe, neem dan contact op met "
-"{contact}."
+"toegangssleutel."
 
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Wacht even voor je het opnieuw probeert."
@@ -95,10 +92,8 @@ msgstr "Onbekende wijziging aan inloggegevens"
 msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
 msgstr "Je sessie is beëindigd. Log opnieuw in."
 
-msgid ""
-"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
-"vorgeschrieben."
-msgstr "Stel eerst tweestapsverificatie in. Die is verplicht voor je account."
+msgid "Zur Anmeldung"
+msgstr "Naar het inloggen"
 
 msgid "Backup-Codes"
 msgstr "Back-upcodes"
@@ -124,8 +119,8 @@ msgid ""
 msgstr ""
 "Je wachtwoord wordt niet meer gebruikt zolang je een toegangssleutel hebt."
 
-msgid "Eingerichtet."
-msgstr "Ingesteld."
+msgid "Eingerichtet"
+msgstr "Ingesteld"
 
 msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
 msgstr ""
@@ -416,10 +411,8 @@ msgid "Authenticator-App"
 msgstr "Authenticator-app"
 
 msgid ""
-"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
-"Authenticator-App."
-msgstr ""
-"Ingesteld. Na je wachtwoord vragen we om de code uit je authenticator-app."
+"Nach dem Passwort fragen wir nach dem Code aus deiner Authenticator-App."
+msgstr "Na je wachtwoord vragen we om de code uit je authenticator-app."
 
 msgid ""
 "Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
@@ -524,10 +517,11 @@ msgstr ""
 " worden je back-upcodes ongeldig. Je account is dan minder goed beschermd."
 
 msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
-"Passwort an."
+"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
+"der Authenticator-App an."
 msgstr ""
-"Dit is je laatste toegangssleutel: daarna log je weer in met je wachtwoord."
+"Dit is je laatste toegangssleutel: daarna log je in met je wachtwoord en de "
+"authenticator-app."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "Stel daarvoor een nieuw wachtwoord in."
@@ -563,6 +557,39 @@ msgstr "Annuleren en uitloggen"
 
 msgid "Die Authenticator-App ist eingerichtet."
 msgstr "De authenticator-app is ingesteld."
+
+msgid "Der Passkey ist eingerichtet."
+msgstr "De toegangssleutel is ingesteld."
+
+msgid "Apple Passwörter"
+msgstr "Apple Wachtwoorden"
+
+msgid "Google Passwortmanager"
+msgstr "Google Wachtwoordmanager"
+
+#, python-brace-format
+msgid "{browser} auf {system}"
+msgstr "{browser} op {system}"
+
+msgid "Passkey"
+msgstr "Toegangssleutel"
+
+msgid "Umbenennen"
+msgstr "Hernoemen"
+
+msgid "Passkey umbenennen"
+msgstr "Toegangssleutel hernoemen"
+
+msgid ""
+"Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät."
+msgstr ""
+"Geef de toegangssleutel een naam waaraan je hem herkent, bijv. het apparaat."
+
+msgid "Speichern"
+msgstr "Opslaan"
+
+msgid "Der Name ist gespeichert."
+msgstr "De naam is opgeslagen."
 
 msgid ""
 "Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "

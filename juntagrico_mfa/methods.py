@@ -98,15 +98,14 @@ def removal(user, method):
     """
     What removing one method (TOTP or PASSKEY) means:
     'refused': the last method of a member that must use one, it can only be replaced
-    'new_password': the password is used again (no method left, or the last passkey of a passwordless account):
-                    the member must set a new password
+    'new_password': no method is left and the password alone is used again: the member must set a new password
     'ok': the other methods stay
     """
     last = strong_methods_count(user) <= 1
     if last and is_required(user):
         return 'refused'
-    last_passkey = method == PASSKEY and passkeys(user).count() <= 1
-    if last or (last_passkey and password_replaced(user)):
+    if last:
+        # with another method left, the password alone is not enough: it may stay
         return 'new_password'
     return 'ok'
 

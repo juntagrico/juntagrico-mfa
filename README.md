@@ -121,7 +121,7 @@ JUNTAGRICO_MFA = {
 | The account has | Login |
 |---|---|
 | no method | password |
-| passkey | passkey only. The password is refused with a message naming the IT contact (`CONTACTS['technical']`), unless the account has backup codes |
+| passkey | passkey only. The password is refused with a message to use the passkey, unless the account has backup codes |
 | passkey and backup codes | passkey, or password and a backup code (if the passkeys are lost) |
 | authenticator app | password and a code from the app or a backup code |
 
@@ -147,8 +147,9 @@ A stolen session cookie must not be enough to change the login. So:
 - **Fresh confirmation**: adding or removing a passkey or the authenticator app and creating backup codes need a
   confirmation of the last `confirmation_timeout` seconds (`/my/mfa/confirm/`): with a passkey or the authenticator app,
   or with the password for accounts without a method. Logging in counts as confirmation (backup codes only there).
-- **The last method**: if removing a method means that the password is used again (the last method, or the last passkey
-  of an account whose passkey replaces the password), the member sets a new password and sees a warning.
+- **The last method**: if removing a method means that the password alone is used again, the member sets a new
+  password and sees a warning. Removing the last passkey while an authenticator app stays only shows a notice: the
+  password is accepted again, but only with the app.
   Members that must use two-factor authentication (`required_for`) can't remove their last method, only replace it:
   set up a new one first.
 - **Clean up**: backup codes are removed with the last method. Removing a method ends all other sessions of the account
@@ -156,6 +157,9 @@ A stolen session cookie must not be enough to change the login. So:
 - **Security emails** for every change, with a link "Das war ich nicht" (signed, valid `not_me_days` days).
   After a confirmation it ends all sessions of the account, removes the added passkey or authenticator app or the new
   backup codes, resets a changed email address, and tells the IT contact (`CONTACTS['technical']`).
+- **Passkey names**: a new passkey is named after the passkey manager (its AAGUID, for the most used ones) and the
+  device (User-Agent), e.g. "Google Passwortmanager (Android)" or "Firefox auf Windows". Members can rename their
+  passkeys without a confirmation: the name changes nothing about the login.
 - **Email address**: members can't change it in juntagrico. If an admin changes it, the old address gets the security
   email.
 
@@ -170,7 +174,9 @@ django-otp makes every wrong code wait longer before the next try.
 
 [django-axes](https://github.com/jazzband/django-axes) is no dependency of juntagrico-mfa, but it is used if the
 project has it (in `INSTALLED_APPS`): wrong codes count as failed logins (signal `user_login_failed`), so django-axes
-locks the account like after wrong passwords, and the code page logs it out. The password of an account with a passkey
+locks the account like after wrong passwords, and the code page logs it out. Why a session was logged out (locked,
+or ended by another session) is shown on a page of its own (`/mfa/logged-out/`): the login page of juntagrico shows
+no messages, they would only appear after the next login. The password of an account with a passkey
 (without backup codes) is refused with `PermissionDenied`, which django-axes also counts as failed login.
 
 ## Security notes

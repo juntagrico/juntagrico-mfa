@@ -82,6 +82,12 @@ class RequiredTests(MfaTestCase):
         self.assertEqual(self.client.post(reverse('otp_webauthn:credential-registration-begin')).status_code, 200)
 
     @required(superusers=True)
+    def test_redirect_explained_once(self):
+        self.login(self.admin)
+        response = self.client.get(reverse('home'), follow=True)
+        self.assertContains(response, 'vorgeschrieben', count=1)
+
+    @required(superusers=True)
     def test_fulfilled_with_method(self):
         self.create_passkey(self.admin)
         self.assertNotRequired(self.admin)
@@ -157,7 +163,7 @@ class MembershipPageTests(MfaTestCase):
         self.assertContains(response, f'href="{reverse("mfa")}"')
         self.assertContains(response, 'Noch nicht eingerichtet')
         self.create_passkey(self.member)
-        self.assertContains(self.assertGet(reverse('profile')), 'Eingerichtet.')
+        self.assertContains(self.assertGet(reverse('profile')), 'mfa-set-up')
 
     def test_no_menu_entry(self):
         response = self.assertGet(reverse('home'))

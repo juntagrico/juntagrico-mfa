@@ -1,9 +1,7 @@
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
-from django.utils.html import escape
 from django.utils.translation import gettext as _
 from django_otp_webauthn.backends import WebAuthnBackend
-from juntagrico.config import Config
 from juntagrico.entity.member import Member
 from juntagrico.util.auth import set_login_error
 
@@ -40,11 +38,8 @@ class PasskeyBackend(WebAuthnBackend):
         if not user.check_password(password):
             return
         if methods.password_replaced(user) and not methods.has_backup_codes(user):
-            contact = escape(Config.contacts('technical'))
-            set_login_error(request, _(
-                'Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. '
-                'Hast du keinen Zugriff mehr darauf, wende dich an {contact}.'
-            ).format(contact=f'<a class="alert-link" href="mailto:{contact}">{contact}</a>'))
+            # the login page of juntagrico adds the technical contact to every error
+            set_login_error(request, _('Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an.'))
             raise PermissionDenied
 
     def user_can_authenticate(self, user):

@@ -21,13 +21,11 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Autenticação de dois fatores"
 
-#, python-brace-format
 msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. "
-"Hast du keinen Zugriff mehr darauf, wende dich an {contact}."
+"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
 msgstr ""
-"A tua conta tem uma chave de acesso configurada. Inicia sessão com a chave "
-"de acesso. Se já não tiveres acesso a ela, contacta {contact}."
+"A tua conta tem uma chave de acesso configurada. Inicia sessão com a chave de"
+" acesso."
 
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Espera um momento antes de tentares novamente."
@@ -94,12 +92,8 @@ msgstr "Alteração desconhecida a um início de sessão"
 msgid "Deine Sitzung wurde beendet. Bitte melde dich neu an."
 msgstr "A tua sessão foi terminada. Inicia sessão novamente."
 
-msgid ""
-"Bitte richte zuerst eine Zwei-Faktor-Anmeldung ein. Sie ist für dein Konto "
-"vorgeschrieben."
-msgstr ""
-"Configura primeiro a autenticação de dois fatores. É obrigatória para a tua "
-"conta."
+msgid "Zur Anmeldung"
+msgstr "Ir para o início de sessão"
 
 msgid "Backup-Codes"
 msgstr "Códigos de recuperação"
@@ -125,8 +119,8 @@ msgid ""
 msgstr ""
 "A tua palavra-passe deixa de ser usada enquanto tiveres uma chave de acesso."
 
-msgid "Eingerichtet."
-msgstr "Configurada."
+msgid "Eingerichtet"
+msgstr "Configurado"
 
 msgid "Noch nicht eingerichtet. Schütze dein Konto z.B. mit einem Passkey."
 msgstr ""
@@ -421,11 +415,10 @@ msgid "Authenticator-App"
 msgstr "Aplicação de autenticação"
 
 msgid ""
-"Eingerichtet. Nach dem Passwort fragen wir nach dem Code aus deiner "
-"Authenticator-App."
+"Nach dem Passwort fragen wir nach dem Code aus deiner Authenticator-App."
 msgstr ""
-"Configurada. Depois da tua palavra-passe, pedimos o código da tua aplicação "
-"de autenticação."
+"Depois da tua palavra-passe, pedimos o código da tua aplicação de "
+"autenticação."
 
 msgid ""
 "Eine App wie Google Authenticator, Microsoft Authenticator oder ein "
@@ -530,11 +523,11 @@ msgstr ""
 "conta fica então menos protegida."
 
 msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich wieder mit deinem "
-"Passwort an."
+"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
+"der Authenticator-App an."
 msgstr ""
-"Esta é a tua última chave de acesso: depois voltas a iniciar sessão com a "
-"tua palavra-passe."
+"Esta é a tua última chave de acesso: depois inicias sessão com a tua palavra-"
+"passe e a aplicação de autenticação."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "Para isso, define uma nova palavra-passe."
@@ -572,6 +565,39 @@ msgstr "Cancelar e terminar sessão"
 
 msgid "Die Authenticator-App ist eingerichtet."
 msgstr "A aplicação de autenticação está configurada."
+
+msgid "Der Passkey ist eingerichtet."
+msgstr "A chave de acesso está configurada."
+
+msgid "Apple Passwörter"
+msgstr "Palavras-passe da Apple"
+
+msgid "Google Passwortmanager"
+msgstr "Gestor de palavras-passe da Google"
+
+#, python-brace-format
+msgid "{browser} auf {system}"
+msgstr "{browser} em {system}"
+
+msgid "Passkey"
+msgstr "Chave de acesso"
+
+msgid "Umbenennen"
+msgstr "Mudar o nome"
+
+msgid "Passkey umbenennen"
+msgstr "Mudar o nome da chave de acesso"
+
+msgid ""
+"Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät."
+msgstr ""
+"Dá à chave de acesso um nome pelo qual a reconheças, p. ex. o dispositivo."
+
+msgid "Speichern"
+msgstr "Guardar"
+
+msgid "Der Name ist gespeichert."
+msgstr "O nome está guardado."
 
 msgid ""
 "Der Code stimmt nicht. Prüfe die Uhrzeit deines Geräts und versuche es "

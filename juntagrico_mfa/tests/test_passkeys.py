@@ -5,13 +5,14 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.exceptions import PermissionDenied
-from django.test import RequestFactory
+from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
 from django_otp_webauthn.models import WebAuthnCredential
 from juntagrico.entity.member import Member
 
 from juntagrico_mfa.backends import PasskeyBackend
 from juntagrico_mfa.helpers import PasskeyHelper
+from juntagrico_mfa.passkey_names import default_name
 
 from . import PASSWORD, MfaTestCase, SoftAuthenticator, b64encode, mfa_settings
 
@@ -204,6 +205,8 @@ class PasskeyManagementTests(MfaTestCase):
         response = self.assertGet(reverse('mfa'))
         self.assertContains(response, 'Laptop')
         self.assertNotContains(response, 'Other phone')
+        # only the passkeys are set up: no authenticator app, no backup codes
+        self.assertContains(response, 'mfa-set-up', count=1)
         self.assertContains(response, 'id="passkey-register-button"')
         self.assertContains(response, 'otp_webauthn_register.js')
         self.assertContains(response, 'nicht mehr nur mit deinem Passwort')
@@ -222,6 +225,32 @@ class PasskeyManagementTests(MfaTestCase):
         self.assertTrue(WebAuthnCredential.objects.filter(pk=own.pk).exists())
         self.assertPost(reverse('mfa-passkey-delete', args=[own.pk]), code=302)
         self.assertFalse(WebAuthnCredential.objects.filter(pk=own.pk).exists())
+
+    def test_rename(self):
+        own = self.create_passkey(self.member, name='')
+        other = self.create_passkey(self.member2)
+        self.login(self.member)
+        # without a name: the passkey manager, if known
+        WebAuthnCredential.objects.filter(pk=own.pk).update(aaguid='ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4')
+        self.assertContains(self.client.get(reverse('mfa')), 'Google Passwortmanager')
+        self.assertContains(self.client.get(reverse('mfa-passkey-rename', args=[own.pk])), 'Google Passwortmanager')
+        self.assertContains(self.client.post(reverse('mfa-passkey-rename', args=[own.pk]), {'name': ' '}),
+                            'text-danger')
+        self.assertRedirects(self.client.post(reverse('mfa-passkey-rename', args=[own.pk]), {'name': 'Laptop'}),
+                             reverse('mfa'), fetch_redirect_response=False)
+        own.refresh_from_db()
+        self.assertEqual(own.name, 'Laptop')
+        # only own passkeys
+        self.assertEqual(self.client.post(reverse('mfa-passkey-rename', args=[other.pk]), {'name': 'x'}).status_code,
+                         404)
+
+    def test_no_rename_while_impersonating(self):
+        passkey = self.create_passkey(self.member)
+        self.login(self.admin)
+        self.client.get(reverse('impersonate-start', args=[self.member.user.pk]))
+        self.client.post(reverse('mfa-passkey-rename', args=[passkey.pk]), {'name': 'Renamed'})
+        passkey.refresh_from_db()
+        self.assertEqual(passkey.name, 'Test passkey')
 
     def test_no_delete_while_impersonating(self):
         passkey = self.create_passkey(self.member)
@@ -242,6 +271,35 @@ class PasskeyManagementTests(MfaTestCase):
                        code=302)
 
 
+FIREFOX_WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'
+
+
+class PasskeyNameTests(SimpleTestCase):
+    def test_passkey_manager_and_device(self):
+        android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) ' \
+                  'Chrome/131.0.0.0 Mobile Safari/537.36'
+        self.assertEqual(default_name('ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4', android), 'Google Passwortmanager (Android)')
+        self.assertEqual(default_name('bada5566-a7aa-401f-bd96-45619a55120d', ''), '1Password')
+
+    def test_browser(self):
+        zeros = '00000000-0000-0000-0000-000000000000'
+        iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ' \
+                 'Version/18.1 Mobile/15E148 Safari/604.1'
+        edge = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) ' \
+               'Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0'
+        self.assertEqual(default_name(zeros, iphone), 'Safari auf iPhone')
+        self.assertEqual(default_name(zeros, edge), 'Edge auf macOS')
+        self.assertEqual(default_name(zeros, FIREFOX_WINDOWS), 'Firefox auf Windows')
+        self.assertEqual(default_name('', None), 'Passkey')
+
+    def test_unique(self):
+        self.assertEqual(default_name('', None, {'Passkey'}), 'Passkey 2')
+        self.assertEqual(default_name('', None, {'Passkey', 'Passkey 2'}), 'Passkey 3')
+        long_name = 'x' * 64
+        with patch('juntagrico_mfa.passkey_names.provider', return_value=long_name):
+            self.assertEqual(default_name('', None, {long_name}), 'x' * 62 + ' 2')
+
+
 class PasskeyCeremonyTests(MfaTestCase):
     """Registration and login with real signed WebAuthn responses, without replacing the verification"""
 
@@ -250,7 +308,9 @@ class PasskeyCeremonyTests(MfaTestCase):
 
     def register(self, authenticator):
         options = self.post_json('otp_webauthn:credential-registration-begin').json()
-        return self.post_json('otp_webauthn:credential-registration-complete', authenticator.create(options))
+        return self.client.post(reverse('otp_webauthn:credential-registration-complete'),
+                                data=json.dumps(authenticator.create(options)), content_type='application/json',
+                                headers={'user-agent': FIREFOX_WINDOWS})
 
     def sign_in(self, authenticator):
         options = self.post_json('otp_webauthn:credential-authentication-begin').json()
@@ -263,6 +323,8 @@ class PasskeyCeremonyTests(MfaTestCase):
         self.assertEqual(response.status_code, 200, response.content)
         passkey = WebAuthnCredential.objects.get(user=self.member.user)
         self.assertEqual(bytes(passkey.credential_id), authenticator.credential_id)
+        # no AAGUID (zeros): named after the browser
+        self.assertEqual(passkey.name, 'Firefox auf Windows')
 
         self.client.logout()
         response = self.sign_in(authenticator)
