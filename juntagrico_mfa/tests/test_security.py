@@ -5,12 +5,14 @@ from unittest.mock import patch
 from django.contrib.auth import base_user
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
+from django.core.exceptions import PermissionDenied
 from django.test import RequestFactory, override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from juntagrico.util.auth import AuthenticateWithEmail
 
-from juntagrico_mfa.backends import PasskeyBackend
+from juntagrico_mfa.backends import MfaBackend
 from juntagrico_mfa.models import BackupCode, BackupCodeDevice, normalize_code
 
 from . import NEW_PASSWORDS, PASSWORD, MfaTestCase, mfa_settings
@@ -48,19 +50,28 @@ class UsernameLoginTests(MfaTestCase):
 
 
 class TimingTests(MfaTestCase):
-    """Unknown accounts take as long as existing ones: one password hash in the backend of juntagrico-mfa"""
+    """
+    The time must not reveal which accounts exist or have a passkey:
+    MfaBackend hashes no password itself, the password backends (here AuthenticateWithEmail) take as long as without it.
+    """
 
-    def hashes(self, username, password):
+    @staticmethod
+    def hashes(backend, username, password):
         request = RequestFactory().post('/')
         with patch.object(base_user, 'make_password', wraps=base_user.make_password) as make_password, \
                 patch.object(base_user, 'check_password', wraps=base_user.check_password) as check_password:
-            PasskeyBackend().authenticate(request, username=username, password=password)
+            try:
+                backend.authenticate(request, username=username, password=password)
+            except PermissionDenied:
+                pass
         return make_password.call_count + check_password.call_count
 
-    def test_same_number_of_hashes(self):
-        self.assertEqual(self.hashes(self.member.email, PASSWORD), 1)
-        self.assertEqual(self.hashes(self.member.email, 'wrong'), 1)
-        self.assertEqual(self.hashes('unknown@example.org', PASSWORD), 1)
+    def test_no_additional_hashes(self):
+        self.create_passkey(self.member2)
+        for username, password in [(self.member.email, PASSWORD), (self.member.email, 'wrong'),
+                                   ('unknown@example.org', PASSWORD), (self.member2.email, PASSWORD)]:
+            self.assertEqual(self.hashes(MfaBackend(), username, password),
+                             self.hashes(AuthenticateWithEmail(), username, password), username)
 
 
 class BackupCodeHashTests(MfaTestCase):

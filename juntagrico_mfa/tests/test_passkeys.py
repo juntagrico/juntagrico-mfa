@@ -2,19 +2,29 @@ import json
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric import ec
-from django.contrib.auth.models import User
+from django.contrib.auth.backends import ModelBackend
+from django.contrib.auth.models import Group, Permission, User
 from django.core import mail
 from django.core.exceptions import PermissionDenied
-from django.test import RequestFactory, SimpleTestCase
+from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
 from django_otp_webauthn.models import WebAuthnCredential
 from juntagrico.entity.member import Member
 
-from juntagrico_mfa.backends import PasskeyBackend
+from juntagrico_mfa.backends import MfaBackend
+from juntagrico_mfa.checks import check_backends
 from juntagrico_mfa.helpers import PasskeyHelper
 from juntagrico_mfa.passkey_names import default_name
 
 from . import PASSWORD, MfaTestCase, SoftAuthenticator, b64encode, mfa_settings
+
+
+class TokenBackend(ModelBackend):
+    """Another password backend, e.g. LDAP"""
+
+    def authenticate(self, request, token=None):
+        # e.g. "user-1"
+        return User.objects.filter(pk=token.removeprefix('user-')).first() if token else None
 
 
 class PasskeyLoginTests(MfaTestCase):
@@ -118,48 +128,83 @@ class PasskeyLoginTests(MfaTestCase):
         self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
 
 
-class PasskeyBackendTests(MfaTestCase):
+class MfaBackendTests(MfaTestCase):
     """The login view rejects these accounts before, the backend also does for any other use of authenticate"""
 
     def test_active_member(self):
-        self.assertTrue(PasskeyBackend().user_can_authenticate(self.member.user))
+        self.assertTrue(MfaBackend().user_can_authenticate(self.member.user))
 
     def test_inactive_member(self):
-        self.assertFalse(PasskeyBackend().user_can_authenticate(self.inactive_member.user))
+        self.assertFalse(MfaBackend().user_can_authenticate(self.inactive_member.user))
 
     def test_inactive_user(self):
         self.member.user.is_active = False
-        self.assertFalse(PasskeyBackend().user_can_authenticate(self.member.user))
+        self.assertFalse(MfaBackend().user_can_authenticate(self.member.user))
 
     def test_user_without_member(self):
         user = User.objects.create_user('without_member')
-        self.assertFalse(PasskeyBackend().user_can_authenticate(user))
+        self.assertFalse(MfaBackend().user_can_authenticate(user))
 
     def authenticate(self, **kwargs):
-        return PasskeyBackend().authenticate(RequestFactory().post('/'), **kwargs)
+        return MfaBackend().authenticate(RequestFactory().post('/'), **kwargs)
 
     def test_passkey(self):
         passkey = self.create_passkey(self.member)
         self.assertEqual(self.authenticate(webauthn_credential=passkey), self.member.user)
         self.assertIsNone(self.authenticate(webauthn_credential=self.create_passkey(self.inactive_member)))
 
-    def test_password_never_logs_in(self):
-        # the next backend (AuthenticateWithEmail) checks the password
-        self.assertIsNone(self.authenticate(username=self.member.email, password=PASSWORD))
+    def test_password(self):
+        # checked by the backends of the setting auth_backends (AuthenticateWithEmail): email or username
+        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
+        self.assertEqual(self.authenticate(username=self.member.user.username, password=PASSWORD), self.member.user)
+        self.assertIsNone(self.authenticate(username=self.member.email, password='wrong'))
         self.assertIsNone(self.authenticate())
 
     def test_password_refused_with_passkey(self):
         self.create_passkey(self.member)
         with self.assertRaises(PermissionDenied):
             self.authenticate(username=self.member.email, password=PASSWORD)
-        # wrong password: nothing revealed, the next backend refuses it
+        with self.assertRaises(PermissionDenied):
+            self.authenticate(username=self.member.user.username, password=PASSWORD)
+        # wrong password: nothing revealed
         self.assertIsNone(self.authenticate(username=self.member.email, password='wrong'))
         self.assertIsNone(self.authenticate(username='unknown@example.org', password=PASSWORD))
 
     def test_password_allowed_with_backup_codes(self):
         self.create_passkey(self.member)
         self.create_backup_codes(self.member)
-        self.assertIsNone(self.authenticate(username=self.member.email, password=PASSWORD))
+        # followed by a backup code (middleware)
+        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
+
+    @mfa_settings({'auth_backends': ['juntagrico.util.auth.AuthenticateWithEmail', 'juntagrico_mfa.tests.test_passkeys.TokenBackend']})
+    def test_any_password_backend(self):
+        # e.g. LDAP or a customized AuthenticateWithEmail: the passkey replaces them too
+        token = f'user-{self.member.user.pk}'
+        self.assertEqual(self.authenticate(token=token), self.member.user)
+        self.create_passkey(self.member)
+        with self.assertRaises(PermissionDenied):
+            self.authenticate(token=token)
+        # backends that don't take these credentials are skipped
+        self.assertIsNone(self.authenticate(other='x'))
+
+    def test_session(self):
+        # as with the password backends (AuthenticateWithEmail), also after the login with a passkey
+        self.assertEqual(MfaBackend().get_user(self.member.user.pk), self.member.user)
+        # members that were deactivated are logged out
+        self.assertIsNone(MfaBackend().get_user(self.inactive_member.user.pk))
+
+    def test_permissions(self):
+        # from ModelBackend (AuthenticateWithEmail), as if it were in AUTHENTICATION_BACKENDS
+        group = Group.objects.create(name='Betriebsgruppe')
+        group.permissions.add(Permission.objects.get(codename='change_member'))
+        self.member.user.groups.add(group)
+        user = User.objects.get(pk=self.member.user.pk)
+        self.assertTrue(user.has_perm('juntagrico.change_member'))
+        self.assertTrue(user.has_module_perms('juntagrico'))
+        self.assertIn('juntagrico.change_member', user.get_all_permissions())
+        self.assertIn('juntagrico.change_member', user.get_group_permissions())
+        self.assertFalse(user.has_perm('juntagrico.delete_member'))
+        self.assertIn(user, MfaBackend().with_perm('juntagrico.change_member'))
 
 
 class PasskeyManagementTests(MfaTestCase):
@@ -365,3 +410,31 @@ class PasskeyCeremonyTests(MfaTestCase):
         response = self.sign_in(authenticator)
         self.assertEqual(response.status_code, 404)
         self.assertIsNone(self.logged_in_user_id())
+
+
+class BackendCheckTests(SimpleTestCase):
+    """A wrong configuration would let the password through: manage.py check tells"""
+
+    @staticmethod
+    def ids(backends, auth_backends=None):
+        mfa = {'auth_backends': auth_backends} if auth_backends is not None else {}
+        with override_settings(AUTHENTICATION_BACKENDS=backends, JUNTAGRICO_MFA=mfa):
+            return [message.id for message in check_backends(None)]
+
+    def test_ok(self):
+        self.assertEqual(self.ids(['axes.backends.AxesBackend', 'juntagrico_mfa.backends.MfaBackend']), [])
+
+    def test_missing(self):
+        self.assertEqual(self.ids(['juntagrico.util.auth.AuthenticateWithEmail']), ['juntagrico_mfa.E001', 'juntagrico_mfa.E003'])
+
+    def test_in_both(self):
+        self.assertEqual(self.ids(['juntagrico_mfa.backends.MfaBackend', 'juntagrico.util.auth.AuthenticateWithEmail']),
+                         ['juntagrico_mfa.E003'])
+
+    def test_recursion(self):
+        self.assertIn('juntagrico_mfa.E002', self.ids(['juntagrico_mfa.backends.MfaBackend'],
+                                                      ['juntagrico_mfa.backends.MfaBackend']))
+
+    def test_other_password_backend(self):
+        self.assertEqual(self.ids(['juntagrico_mfa.backends.MfaBackend', 'django.contrib.auth.backends.ModelBackend']),
+                         ['juntagrico_mfa.W001'])
