@@ -271,6 +271,22 @@ class PasskeyManagementTests(MfaTestCase):
         self.assertPost(reverse('mfa-passkey-delete', args=[own.pk]), code=302)
         self.assertFalse(WebAuthnCredential.objects.filter(pk=own.pk).exists())
 
+    def test_add_after_confirmation(self):
+        # without a fresh confirmation, the button asks for it first, and returns to the passkeys
+        self.create_totp(self.member)
+        self.login(self.member, fresh=False)
+        response = self.client.get(reverse('mfa'))
+        self.assertNotContains(response, 'id="passkey-register-button"')
+        self.assertContains(response, f'href="{reverse("mfa-confirm")}?next={reverse("mfa")}%23passkeys"')
+        self.assertContains(response, 'Passkey hinzufügen')
+
+    def test_confirmation_returns_to_passkeys(self):
+        # passkey only: no form on the confirmation page, the script takes the field "next"
+        self.create_passkey(self.member)
+        self.login(self.member, fresh=False)
+        response = self.client.get(reverse('mfa-confirm'), {'next': '/my/mfa/#passkeys'})
+        self.assertContains(response, '<input type="hidden" name="next" value="/my/mfa/#passkeys">', html=True)
+
     def test_rename(self):
         own = self.create_passkey(self.member, name='')
         other = self.create_passkey(self.member2)

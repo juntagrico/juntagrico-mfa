@@ -34,7 +34,7 @@
     </div>
 
     {% if passkey_enabled %}
-        <div class="row mb-4 mfa-passkeys">
+        <div class="row mb-4 mfa-passkeys" id="passkeys">
             <div class="col-md-9">
                 <h4>{% trans "Passkeys" %}{% if passkeys %} {% include "juntagrico_mfa/set_up.html" %}{% endif %}</h4>
                 <p>
@@ -79,8 +79,15 @@
                         </tbody>
                     </table>
                 {% endif %}
-                {% if not impersonating and fresh %}
-                    {% include "juntagrico_mfa/passkey_register.html" %}
+                {% if not impersonating %}
+                    {% if fresh %}
+                        {% include "juntagrico_mfa/passkey_register.html" %}
+                    {% else %}
+                        {# like the authenticator app: confirm first. The browser creates the passkey only on a click #}
+                        <a href="{% url 'mfa-confirm' %}?next={% url 'mfa' %}%23passkeys" class="btn btn-primary mfa-passkey-add">
+                            <i class="bi bi-key mr-1"></i>{% trans "Passkey hinzufügen" %}
+                        </a>
+                    {% endif %}
                 {% endif %}
                 <p class="mt-3 small text-muted mfa-other-devices">
                     {% blocktrans trimmed %}

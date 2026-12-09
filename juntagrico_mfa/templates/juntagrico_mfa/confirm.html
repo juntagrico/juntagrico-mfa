@@ -46,7 +46,11 @@
                 {% if form %}<p>{% trans "Oder bestätige mit deinem Passkey:" %}</p>{% endif %}
                 {% trans "Mit Passkey bestätigen" as l_passkey %}
                 {# without form, "Abbrechen" follows the passkey button #}
-                {% if not form %}{% url 'mfa' as cancel_url %}{% endif %}
+                {% if not form %}
+                    {% url 'mfa' as cancel_url %}
+                    {# the script of django-otp-webauthn returns to the value of the field "next" #}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
                 {% include "juntagrico_mfa/passkey_login.html" with offset=False label=l_passkey cancel_url=cancel_url %}
             {% endif %}
         </div>
