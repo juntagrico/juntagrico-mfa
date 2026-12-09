@@ -663,3 +663,57 @@ msgstr "The code is wrong."
 
 msgid "Das Passwort stimmt nicht."
 msgstr "The password is wrong."
+
+msgid "Methode"
+msgstr "Method"
+
+msgid "Keine"
+msgstr "None"
+
+msgid "E-Mail"
+msgstr "Email"
+
+msgid "Vorgeschrieben"
+msgstr "Required"
+
+msgid "Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Reset two-factor authentication"
+
+msgid "Die Backup-Codes deines Kontos wurden gelöscht."
+msgstr "The backup codes of your account were deleted."
+
+msgid ""
+"Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt:"
+" Passkeys, Authenticator-App und Backup-Codes sind entfernt. Du meldest dich "
+"wieder mit deinem Passwort an."
+msgstr ""
+"The administration reset the two-factor authentication of your account: "
+"passkeys, authenticator app and backup codes are removed. You log in with "
+"your password again."
+
+msgid "Zwei-Faktor-Anmeldungen"
+msgstr "Two-factor authentication"
+
+msgid "Kann die Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Can reset two-factor authentication"
+
+msgid ""
+"Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten "
+"werden entfernt und alle ihre Sitzungen beendet. Sie melden sich danach "
+"wieder mit dem Passwort an und bekommen eine E-Mail. Ist die Zwei-Faktor-"
+"Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine"
+" neue Methode ein."
+msgstr ""
+"All passkeys, the authenticator app and the backup codes of these accounts "
+"are removed and all their sessions ended. They log in with their password "
+"again and get an email. If two-factor authentication is required for them, "
+"they set up a new method at their next login."
+
+msgid "Zurücksetzen"
+msgstr "Reset"
+
+#, python-brace-format
+msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
+msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
+msgstr[0] "The two-factor authentication of {count} account is reset."
+msgstr[1] "The two-factor authentication of {count} accounts is reset."

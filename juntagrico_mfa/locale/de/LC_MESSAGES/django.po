@@ -588,3 +588,50 @@ msgstr ""
 
 msgid "Das Passwort stimmt nicht."
 msgstr ""
+
+msgid "Methode"
+msgstr ""
+
+msgid "Keine"
+msgstr ""
+
+msgid "E-Mail"
+msgstr ""
+
+msgid "Vorgeschrieben"
+msgstr ""
+
+msgid "Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr ""
+
+msgid "Die Backup-Codes deines Kontos wurden gelöscht."
+msgstr ""
+
+msgid ""
+"Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt:"
+" Passkeys, Authenticator-App und Backup-Codes sind entfernt. Du meldest dich "
+"wieder mit deinem Passwort an."
+msgstr ""
+
+msgid "Zwei-Faktor-Anmeldungen"
+msgstr ""
+
+msgid "Kann die Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr ""
+
+msgid ""
+"Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten "
+"werden entfernt und alle ihre Sitzungen beendet. Sie melden sich danach "
+"wieder mit dem Passwort an und bekommen eine E-Mail. Ist die Zwei-Faktor-"
+"Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine"
+" neue Methode ein."
+msgstr ""
+
+msgid "Zurücksetzen"
+msgstr ""
+
+#, python-brace-format
+msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
+msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
+msgstr[0] ""
+msgstr[1] ""

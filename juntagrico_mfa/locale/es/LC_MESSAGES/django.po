@@ -695,3 +695,59 @@ msgstr "El código no es correcto."
 
 msgid "Das Passwort stimmt nicht."
 msgstr "La contraseña no es correcta."
+
+msgid "Methode"
+msgstr "Método"
+
+msgid "Keine"
+msgstr "Ninguno"
+
+msgid "E-Mail"
+msgstr "Correo electrónico"
+
+msgid "Vorgeschrieben"
+msgstr "Obligatoria"
+
+msgid "Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Restablecer la autenticación en dos pasos"
+
+msgid "Die Backup-Codes deines Kontos wurden gelöscht."
+msgstr "Los códigos de respaldo de tu cuenta se han eliminado."
+
+msgid ""
+"Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt:"
+" Passkeys, Authenticator-App und Backup-Codes sind entfernt. Du meldest dich "
+"wieder mit deinem Passwort an."
+msgstr ""
+"La administración ha restablecido la autenticación en dos pasos de tu cuenta:"
+" se han eliminado las claves de acceso, la aplicación de autenticación y los "
+"códigos de respaldo. Vuelves a iniciar sesión con tu contraseña."
+
+msgid "Zwei-Faktor-Anmeldungen"
+msgstr "Autenticaciones en dos pasos"
+
+msgid "Kann die Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Puede restablecer la autenticación en dos pasos"
+
+msgid ""
+"Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten "
+"werden entfernt und alle ihre Sitzungen beendet. Sie melden sich danach "
+"wieder mit dem Passwort an und bekommen eine E-Mail. Ist die Zwei-Faktor-"
+"Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine"
+" neue Methode ein."
+msgstr ""
+"Se eliminan todas las claves de acceso, la aplicación de autenticación y los "
+"códigos de respaldo de estas cuentas y se cierran todas sus sesiones. Después"
+" vuelven a iniciar sesión con su contraseña y reciben un correo electrónico. "
+"Si la autenticación en dos pasos es obligatoria para ellas, configuran un "
+"nuevo método en su próximo inicio de sesión."
+
+msgid "Zurücksetzen"
+msgstr "Restablecer"
+
+#, python-brace-format
+msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
+msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
+msgstr[0] "La autenticación en dos pasos de {count} cuenta está restablecida."
+msgstr[1] "La autenticación en dos pasos de {count} cuentas está restablecida."
+msgstr[2] "La autenticación en dos pasos de {count} cuentas está restablecida."

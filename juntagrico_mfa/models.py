@@ -1,7 +1,7 @@
 import secrets
 
 from django.conf import settings
-
+from django.contrib.auth.models import User
 from django.db import models, transaction
 from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext_lazy as _
@@ -93,3 +93,14 @@ class SessionGeneration(models.Model):
     class Meta:
         verbose_name = _('Sitzungs-Generation')
         verbose_name_plural = _('Sitzungs-Generationen')
+
+
+class MfaAccount(User):
+    """The methods of a user, for the administration (admin "Zwei-Faktor-Anmeldungen")"""
+
+    class Meta:
+        proxy = True
+        verbose_name = _('Zwei-Faktor-Anmeldung')
+        verbose_name_plural = _('Zwei-Faktor-Anmeldungen')
+        default_permissions = ('view',)
+        permissions = [('reset_mfaaccount', _('Kann die Zwei-Faktor-Anmeldung zurücksetzen'))]

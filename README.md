@@ -172,8 +172,16 @@ A stolen session cookie must not be enough to change the login. So:
 
 ### Lost access
 
-Administrators delete the methods of a member in the django admin: "WebAuthn credentials", "TOTP devices" and
-"Backup-Codes" (only the number of remaining codes is shown).
+In the django admin, "Zwei-Faktor-Anmeldungen" lists the methods of all accounts: number of passkeys, authenticator
+app, remaining backup codes and whether two-factor authentication is required, with a filter by method and a search
+by name and email. The action "Zwei-Faktor-Anmeldung zurücksetzen" removes all methods and backup codes of the
+selected accounts after a confirmation: they log in with their password again (members that must use two-factor
+authentication set up a new method first). It needs the permission "Kann die Zwei-Faktor-Anmeldung zurücksetzen",
+the overview the permission to view.
+
+Single methods can be deleted in "WebAuthn credentials", "TOTP devices" and "Backup-Codes" (only the number of
+remaining codes is shown). Removing methods in the admin has the same consequences as when the member removes them:
+all sessions of the account end, backup codes are removed with the last method, and the member gets a security email.
 
 ### Brute force protection
 

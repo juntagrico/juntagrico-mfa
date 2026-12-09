@@ -11,9 +11,14 @@ SECURITY_EVENTS = {
     'passkey_added': _('Ein Passkey wurde zu deinem Konto hinzugefügt.'),
     'passkey_removed': _('Ein Passkey wurde von deinem Konto gelöscht.'),
     'backup_codes_created': _('Für dein Konto wurden neue Backup-Codes erstellt. Die bisherigen sind ungültig.'),
+    'backup_codes_removed': _('Die Backup-Codes deines Kontos wurden gelöscht.'),
     'backup_code_used': _('Jemand hat sich mit einem deiner Backup-Codes angemeldet.'),
     'mfa_disabled': _('Die Zwei-Faktor-Anmeldung wurde ausgeschaltet und ein neues Passwort gesetzt.'),
     'email_changed': _('Die E-Mail-Adresse deines Kontos wurde geändert.'),
+    'mfa_reset': _(
+        'Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt: Passkeys, Authenticator-App '
+        'und Backup-Codes sind entfernt. Du meldest dich wieder mit deinem Passwort an.'
+    ),
 }
 
 

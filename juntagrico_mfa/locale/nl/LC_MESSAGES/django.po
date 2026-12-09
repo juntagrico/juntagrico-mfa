@@ -680,3 +680,58 @@ msgstr "De code klopt niet."
 
 msgid "Das Passwort stimmt nicht."
 msgstr "Het wachtwoord klopt niet."
+
+msgid "Methode"
+msgstr "Methode"
+
+msgid "Keine"
+msgstr "Geen"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Vorgeschrieben"
+msgstr "Verplicht"
+
+msgid "Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Tweestapsverificatie resetten"
+
+msgid "Die Backup-Codes deines Kontos wurden gelöscht."
+msgstr "De back-upcodes van je account zijn verwijderd."
+
+msgid ""
+"Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt:"
+" Passkeys, Authenticator-App und Backup-Codes sind entfernt. Du meldest dich "
+"wieder mit deinem Passwort an."
+msgstr ""
+"De administratie heeft de tweestapsverificatie van je account gereset: "
+"toegangssleutels, authenticator-app en back-upcodes zijn verwijderd. Je logt "
+"weer in met je wachtwoord."
+
+msgid "Zwei-Faktor-Anmeldungen"
+msgstr "Tweestapsverificaties"
+
+msgid "Kann die Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Kan tweestapsverificatie resetten"
+
+msgid ""
+"Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten "
+"werden entfernt und alle ihre Sitzungen beendet. Sie melden sich danach "
+"wieder mit dem Passwort an und bekommen eine E-Mail. Ist die Zwei-Faktor-"
+"Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine"
+" neue Methode ein."
+msgstr ""
+"Alle toegangssleutels, de authenticator-app en de back-upcodes van deze "
+"accounts worden verwijderd en al hun sessies beëindigd. Daarna loggen ze weer"
+" in met hun wachtwoord en krijgen ze een e-mail. Is tweestapsverificatie voor"
+" hen verplicht, dan stellen ze bij de volgende keer inloggen een nieuwe "
+"methode in."
+
+msgid "Zurücksetzen"
+msgstr "Resetten"
+
+#, python-brace-format
+msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
+msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
+msgstr[0] "De tweestapsverificatie van {count} account is gereset."
+msgstr[1] "De tweestapsverificatie van {count} accounts is gereset."

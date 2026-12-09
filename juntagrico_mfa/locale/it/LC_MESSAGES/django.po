@@ -682,3 +682,58 @@ msgstr "Il codice non è corretto."
 
 msgid "Das Passwort stimmt nicht."
 msgstr "La password non è corretta."
+
+msgid "Methode"
+msgstr "Metodo"
+
+msgid "Keine"
+msgstr "Nessuno"
+
+msgid "E-Mail"
+msgstr "E-mail"
+
+msgid "Vorgeschrieben"
+msgstr "Obbligatoria"
+
+msgid "Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Reimposta l'autenticazione a due fattori"
+
+msgid "Die Backup-Codes deines Kontos wurden gelöscht."
+msgstr "I codici di backup del tuo account sono stati eliminati."
+
+msgid ""
+"Die Administration hat die Zwei-Faktor-Anmeldung deines Kontos zurückgesetzt:"
+" Passkeys, Authenticator-App und Backup-Codes sind entfernt. Du meldest dich "
+"wieder mit deinem Passwort an."
+msgstr ""
+"L'amministrazione ha reimpostato l'autenticazione a due fattori del tuo "
+"account: passkey, app di autenticazione e codici di backup sono stati "
+"rimossi. Accedi di nuovo con la tua password."
+
+msgid "Zwei-Faktor-Anmeldungen"
+msgstr "Autenticazioni a due fattori"
+
+msgid "Kann die Zwei-Faktor-Anmeldung zurücksetzen"
+msgstr "Può reimpostare l'autenticazione a due fattori"
+
+msgid ""
+"Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten "
+"werden entfernt und alle ihre Sitzungen beendet. Sie melden sich danach "
+"wieder mit dem Passwort an und bekommen eine E-Mail. Ist die Zwei-Faktor-"
+"Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine"
+" neue Methode ein."
+msgstr ""
+"Tutte le passkey, l'app di autenticazione e i codici di backup di questi "
+"account vengono rimossi e tutte le loro sessioni terminate. In seguito "
+"accedono di nuovo con la password e ricevono un'e-mail. Se per loro "
+"l'autenticazione a due fattori è obbligatoria, al prossimo accesso "
+"configurano un nuovo metodo."
+
+msgid "Zurücksetzen"
+msgstr "Reimposta"
+
+#, python-brace-format
+msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
+msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
+msgstr[0] "L'autenticazione a due fattori di {count} account è reimpostata."
+msgstr[1] "L'autenticazione a due fattori di {count} account è reimpostata."
