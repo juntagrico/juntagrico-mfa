@@ -77,7 +77,7 @@ class MfaTestCase(JuntagricoTestCase):
 
     # login
 
-    BACKEND = 'juntagrico_mfa.backends.MfaBackend'
+    BACKEND = 'juntagrico_mfa.backends.AuthenticateWithEmail'
 
     def login(self, member, verified=True, fresh=True):
         """

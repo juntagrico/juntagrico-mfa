@@ -10,9 +10,9 @@ from django.test import RequestFactory, override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
-from juntagrico.util.auth import AuthenticateWithEmail
+from juntagrico.util import auth
 
-from juntagrico_mfa.backends import MfaBackend
+from juntagrico_mfa import backends
 from juntagrico_mfa.models import BackupCode, BackupCodeDevice, normalize_code
 
 from . import NEW_PASSWORDS, PASSWORD, MfaTestCase, mfa_settings
@@ -52,7 +52,7 @@ class UsernameLoginTests(MfaTestCase):
 class TimingTests(MfaTestCase):
     """
     The time must not reveal which accounts exist or have a passkey:
-    MfaBackend hashes no password itself, the password backends (here AuthenticateWithEmail) take as long as without it.
+    passkey_replaces_password hashes no password itself: AuthenticateWithEmail takes as long as the one of juntagrico.
     """
 
     @staticmethod
@@ -70,8 +70,8 @@ class TimingTests(MfaTestCase):
         self.create_passkey(self.member2)
         for username, password in [(self.member.email, PASSWORD), (self.member.email, 'wrong'),
                                    ('unknown@example.org', PASSWORD), (self.member2.email, PASSWORD)]:
-            self.assertEqual(self.hashes(MfaBackend(), username, password),
-                             self.hashes(AuthenticateWithEmail(), username, password), username)
+            self.assertEqual(self.hashes(backends.AuthenticateWithEmail(), username, password),
+                             self.hashes(auth.AuthenticateWithEmail(), username, password), username)
 
 
 class BackupCodeHashTests(MfaTestCase):

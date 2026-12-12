@@ -36,7 +36,7 @@ class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
         response = super().form_valid(form)
         if form.backup_device is not None:
             # new password and backup code: logged in and verified, to add a new passkey
-            auth_login(self.request, form.user, backend=backends.PATH)
+            auth_login(self.request, form.user, backend=backends.passkey_backend_path())
             otp_login(self.request, form.backup_device)
             reauth.mark(self.request)
             mailer.security_notice(form.user.member, 'backup_code_used')
