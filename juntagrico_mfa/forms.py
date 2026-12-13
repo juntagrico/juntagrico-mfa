@@ -1,9 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import SetPasswordForm
 from django.utils.translation import gettext_lazy as _
-from juntagrico.util.auth import JuntagricoPasswordResetForm
 
-from juntagrico_mfa import attempts, mailer, methods, passkey_names
+from juntagrico_mfa import passkey_names
 
 
 THROTTLED = _('Bitte warte einen Moment vor dem nächsten Versuch.')
@@ -49,63 +48,3 @@ class BackupCodesConfirmForm(forms.Form):
         required=True,
     )
 
-
-class MfaPasswordResetForm(JuntagricoPasswordResetForm):
-    """
-    Accounts whose passkey replaces the password and that have no second factor can't reset their password:
-    they get an email to contact the administration instead of the reset link.
-    The page after the request looks the same for all addresses: it does not reveal which accounts have a passkey.
-    """
-
-    def get_users(self, email, locked=False):
-        return (user for user in super().get_users(email) if methods.password_refused(user) == locked)
-
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        for user in self.get_users(self.cleaned_data['email'], locked=True):
-            mailer.password_reset_locked(user.member)
-
-
-class MfaSetPasswordForm(SetPasswordForm):
-    """
-    Reset of the password with the link sent by email.
-    If a passkey replaces the password, a second factor is needed too (a code of the authenticator app or a backup
-    code): the reset by email alone does not log in.
-    """
-
-    def __init__(self, user, *args, request=None, **kwargs):
-        super().__init__(user, *args, **kwargs)
-        self.request = request
-        self.device = None
-        self.has_totp = methods.has_totp(user)
-        if methods.password_replaced(user):
-            self.fields['code'] = forms.CharField(
-                label=_('Code') if self.has_totp else _('Backup-Code'),
-                max_length=20,
-                widget=forms.TextInput(attrs={'autocomplete': 'one-time-code'}),
-            )
-
-    def clean(self):
-        cleaned_data = super().clean()
-        # check the code last: a typo in the passwords must not use up a backup code
-        if 'code' in self.fields and not self.errors:
-            self.verify_code(cleaned_data.get('code'))
-        return cleaned_data
-
-    def verify_code(self, code):
-        if not code:
-            return
-        if attempts.is_locked(self.request, self.user):
-            self.add_error('code', _('Zu viele falsche Versuche. Bitte versuche es später nochmals.'))
-            return
-        try:
-            device = methods.verify_code(self.user, code)
-        except methods.Throttled:
-            self.add_error('code', THROTTLED)
-            return
-        if device is None:
-            attempts.failed(self.request, self.user)
-            self.add_error('code', _('Der Code stimmt nicht.') if self.has_totp else
-                           _('Dieser Backup-Code ist ungültig oder wurde schon verwendet.'))
-            return
-        self.device = device

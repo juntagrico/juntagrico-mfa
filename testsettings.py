@@ -96,8 +96,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 AUTHENTICATION_BACKENDS = (
     *(['axes.backends.AxesStandaloneBackend'] if AXES else []),
     'juntagrico_mfa.backends.PasskeyBackend',
-    # AuthenticateWithEmail of juntagrico, refuses the password of accounts with a passkey
-    'juntagrico_mfa.backends.AuthenticateWithEmail',
+    'juntagrico.util.auth.AuthenticateWithEmail',
 )
 
 LOGIN_REDIRECT_URL = '/'

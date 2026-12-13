@@ -33,7 +33,11 @@
             {% endif %}
         </form>
         {% if has_passkey %}
-            <p>{% trans "Oder bestätige mit deinem Passkey:" %}</p>
+            {% if has_totp or has_backup_codes %}
+                <p>{% trans "Oder bestätige mit deinem Passkey:" %}</p>
+            {% else %}
+                <p>{% trans "Bestätige die Anmeldung mit deinem Passkey." %}</p>
+            {% endif %}
             {% trans "Mit Passkey bestätigen" as l_passkey %}
             {% include "juntagrico_mfa/passkey_login.html" with offset=False label=l_passkey %}
         {% endif %}

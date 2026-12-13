@@ -93,12 +93,11 @@ class BackupCodePageTests(MfaTestCase):
         response = self.assertGet(reverse('mfa-backup-codes'))
         self.assertNotContains(response, 'anstelle des Codes aus der Authenticator-App')
         self.assertContains(response, 'keinen Zugriff mehr auf deine Passkeys')
-        self.assertContains(response, 'Beim Zurücksetzen des Passworts')
         # also while the new codes are shown
         self.client.post(reverse('mfa-backup-codes'), {'action': 'generate'})
         self.assertContains(self.client.get(reverse('mfa-backup-codes')), 'keinen Zugriff mehr auf deine Passkeys')
 
-    @mfa_settings({'passkey_replaces_password': False})
+    @mfa_settings({'passkey_as_second_factor': False})
     def test_uses_on_staging(self):
         self.create_passkey(self.member)
         response = self.assertGet(reverse('mfa-backup-codes'))
@@ -167,25 +166,6 @@ class AxesTests(MfaTestCase):
         self.password_login(self.member)
         response = self.client.post(reverse('mfa-verify'), {'code': self.totp_code(device)}, follow=True)
         self.assertNotContains(response, 'Zu viele falsche Versuche')
-
-    def test_lockout_on_reset(self):
-        from django.contrib.auth.tokens import default_token_generator
-        from django.utils.encoding import force_bytes
-        from django.utils.http import urlsafe_base64_encode
-        self.create_passkey(self.member)
-        self.create_backup_codes(self.member)
-        url = reverse('password_reset_confirm', args=[
-            urlsafe_base64_encode(force_bytes(self.member.user.pk)), default_token_generator.make_token(self.member.user)
-        ])
-        url = self.client.get(url, follow=True).redirect_chain[-1][0]
-        for _ in range(3):
-            self.client.post(url, {'new_password1': 'New-Pass-2026-x', 'new_password2': 'New-Pass-2026-x',
-                                   'code': 'wrong-code'})
-            BackupCodeDevice.objects.filter(user=self.member.user).update(throttling_failure_count=0)
-        response = self.client.post(url, {'new_password1': 'New-Pass-2026-x', 'new_password2': 'New-Pass-2026-x',
-                                          'code': 'wrong-code'})
-        self.assertContains(response, 'Zu viele falsche Versuche')
-
 
 class AdminTests(MfaTestCase):
     def test_admin(self):

@@ -1,10 +1,7 @@
-"""
-Include before juntagrico.urls: the password reset replaces the one of juntagrico (same URLs).
-"""
 from django.urls import include, path
 from django.views.i18n import JavaScriptCatalog
 
-from juntagrico_mfa.views import manage, notme, passkeys, reset, verify
+from juntagrico_mfa.views import manage, notme, passkeys, verify
 
 # The WebAuthn ceremonies. The namespace must be otp_webauthn: the template tags of django-otp-webauthn reverse it.
 passkey_urlpatterns = ([
@@ -32,6 +29,4 @@ urlpatterns = [
     path('my/mfa/passkeys/<int:passkey_id>/rename/', manage.passkey_rename, name='mfa-passkey-rename'),
     path('my/mfa/backup-codes/', manage.backup_codes, name='mfa-backup-codes'),
     path('my/mfa/invitation/dismiss/', manage.invitation_dismiss, name='mfa-invitation-dismiss'),
-    path('accounts/password_reset/', reset.PasswordResetView.as_view(), name='password_reset'),
-    path('accounts/reset/<uidb64>/<token>/', reset.PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
 ]

@@ -22,16 +22,6 @@ SECURITY_EVENTS = {
 }
 
 
-def password_reset_locked(member):
-    EmailBuilder(
-        member,
-        _('Neues Passwort angefordert'),
-        'juntagrico_mfa/mails/password_reset_locked.txt',
-        {'contact': Config.contacts('technical')},
-        'technical',
-    ).send()
-
-
 def security_notice(member, event, name='', to=None, **target):
     """
     Tells the member about a change of the login, in case somebody else did it.

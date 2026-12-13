@@ -42,7 +42,7 @@
                         Mit einem Passkey meldest du dich ohne Passwort an, z.B. mit Fingerabdruck, Gesichtserkennung
                         oder der PIN deines Geräts. Er kann nicht erraten oder auf einer gefälschten Seite abgefangen werden.
                     {% endblocktrans %}
-                    {% if passkey_replaces_password %}
+                    {% if passkey_as_second_factor %}
                         {% blocktrans trimmed %}
                             Sobald du einen Passkey eingerichtet hast, kannst du dich nicht mehr nur mit deinem Passwort anmelden.
                             Richte am besten auf jedem Gerät, mit dem du dich anmeldest, einen Passkey ein
@@ -166,7 +166,7 @@
         </div>
     {% endif %}
 
-    {% if passkey_enabled and passkey_replaces_password %}
+    {% if passkey_enabled and passkey_as_second_factor %}
         <div class="row mb-4">
             <div class="col-md-9 text-muted">
                 {% if backup_codes_enabled %}

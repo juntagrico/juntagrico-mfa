@@ -53,27 +53,14 @@ def has_method(user):
     return has_totp(user) or has_passkey(user)
 
 
-def has_second_factor(user):
-    """A code to enter after the password: from the authenticator app, or a backup code"""
-    return has_totp(user) or has_backup_codes(user)
-
-
-def password_replaced(user):
-    """Accounts with a passkey can not log in with only their password"""
-    return conf.get('passkey_replaces_password') and has_passkey(user)
-
-
-def password_refused(user):
-    """
-    The password is refused: a passkey replaces it, and there is no second factor to go with it.
-    With a second factor, the password works as for accounts with an authenticator app: never alone.
-    """
-    return password_replaced(user) and not has_second_factor(user)
+def passkey_as_second_factor(user):
+    """Accounts with a passkey can not log in with only their password: the passkey confirms it"""
+    return conf.get('passkey_as_second_factor') and has_passkey(user)
 
 
 def requires_verification(user):
     """After the login with the password, the account must verify with a second factor"""
-    return has_totp(user) or has_backup_codes(user) or password_replaced(user)
+    return has_totp(user) or has_backup_codes(user) or passkey_as_second_factor(user)
 
 
 def is_required(user):

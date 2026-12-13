@@ -12,7 +12,9 @@ from juntagrico_mfa.views import logged_out
 class MfaMiddleware:
     """
     0. Sessions ended by another session (juntagrico_mfa.sessions) are logged out.
-    1. Accounts that logged in with their password and have a second factor must verify it first.
+    1. Accounts with a method that logged in with their password must verify a second factor first: the code of the
+       authenticator app, a backup code or a passkey. The only place that checks it: the password backends stay as
+       they are, and a login with a passkey is verified already.
     2. Members that must use a second factor (setting required_for) must set it up first.
 
     Must be placed after django_otp.middleware.OTPMiddleware and impersonate.middleware.ImpersonateMiddleware,

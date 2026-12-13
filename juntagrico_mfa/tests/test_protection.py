@@ -130,7 +130,7 @@ class LastMethodTests(MfaTestCase):
         # still logged in
         self.assertEqual(self.client.get(reverse('mfa')).status_code, 200)
 
-    @mfa_settings({'passkey_replaces_password': False})
+    @mfa_settings({'passkey_as_second_factor': False})
     def test_last_passkey_with_password(self):
         passkey = self.create_passkey(self.member)
         self.create_totp(self.member)

@@ -21,12 +21,6 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Authentification à deux facteurs"
 
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
-msgstr ""
-"Une clé d'accès est configurée pour ton compte. Connecte-toi avec la clé "
-"d'accès."
-
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Attends un moment avant le prochain essai."
 
@@ -44,9 +38,6 @@ msgstr "Code de secours"
 
 msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
 msgstr "Trop d'essais erronés. Réessaie plus tard."
-
-msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
-msgstr "Ce code de secours est invalide ou a déjà été utilisé."
 
 msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
 msgstr "Une application d'authentification a été configurée pour ton compte."
@@ -80,9 +71,6 @@ msgstr ""
 msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
 msgstr "L'adresse e-mail de ton compte a été modifiée."
 
-msgid "Neues Passwort angefordert"
-msgstr "Nouveau mot de passe demandé"
-
 msgid "Änderung an deiner Anmeldung"
 msgstr "Modification de ta connexion"
 
@@ -106,17 +94,6 @@ msgstr "Générations de session"
 
 msgid "Bitte bestätige zuerst, dass du es bist."
 msgstr "Confirme d'abord que c'est bien toi."
-
-msgid ""
-"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
-"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
-msgstr ""
-"Avec une clé d'accès, tu n'as besoin de ton mot de passe qu'avec un code de "
-"secours, si tu n'as plus accès à tes clés d'accès."
-
-msgid ""
-"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
-msgstr "Ton mot de passe n'est plus utilisé tant que tu as une clé d'accès."
 
 msgid "Eingerichtet"
 msgstr "Configuré"
@@ -148,13 +125,6 @@ msgid ""
 msgstr ""
 "Avec ton mot de passe, si tu n'as plus accès à tes clés d'accès. Ensuite, tu"
 " peux configurer une nouvelle clé d'accès."
-
-msgid ""
-"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
-"Passwort vergessen hast."
-msgstr ""
-"Lors de la réinitialisation du mot de passe via le lien reçu par e-mail, si "
-"tu as oublié ton mot de passe."
 
 msgid "Bei der Anmeldung nach deinem Passwort."
 msgstr "À la connexion, après ton mot de passe."
@@ -270,12 +240,6 @@ msgid ""
 msgstr ""
 "Connecte-toi avec ta clé d'accès. Si tu n'y as plus accès, contacte "
 "%(contact)s."
-
-msgid ""
-"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
-"ignorieren."
-msgstr ""
-"Si tu n'as pas demandé de nouveau mot de passe, tu peux ignorer cet e-mail."
 
 #, python-format
 msgid "Zeitpunkt: %(time)s"
@@ -472,38 +436,6 @@ msgstr "Ton navigateur ne prend pas en charge les clés d'accès."
 msgid "Passkey hinzufügen"
 msgstr "Ajouter une clé d'accès"
 
-msgid ""
-"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
-"es richtig eingetippt wurde."
-msgstr ""
-"Entre ton nouveau mot de passe deux fois pour que nous puissions vérifier "
-"s'il a été tapé correctement."
-
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
-"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
-"einrichten."
-msgstr ""
-"Une clé d'accès est configurée pour ton compte. Saisis en plus l'un de tes "
-"codes de secours. Ensuite, tu seras connecté·e et pourras configurer une "
-"nouvelle clé d'accès."
-
-msgid "Neues Passwort:"
-msgstr "Nouveau mot de passe :"
-
-msgid "Passwort wiederholen:"
-msgstr "Répéter le mot de passe :"
-
-msgid "Mein Passwort ändern"
-msgstr "Changer mon mot de passe"
-
-msgid ""
-"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
-" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
-msgstr ""
-"Le lien pour réinitialiser ton mot de passe est invalide, probablement parce"
-" qu'il a déjà été utilisé. Réinitialise ton mot de passe à nouveau."
-
 msgid "Authenticator-App entfernen"
 msgstr "Retirer l'application d'authentification"
 
@@ -666,13 +598,6 @@ msgstr "Cette clé d'accès appartient à un autre compte."
 msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
 msgstr "Confirme d'abord que c'est bien toi : recharge la page."
 
-msgid ""
-"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
-"lösche Passkeys, auf die du keinen Zugriff mehr hast."
-msgstr ""
-"Ton nouveau mot de passe est défini. Configure maintenant une nouvelle clé "
-"d'accès et supprime les clés d'accès auxquelles tu n'as plus accès."
-
 #, python-brace-format
 msgid ""
 "Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
@@ -746,11 +671,6 @@ msgstr[0] ""
 msgstr[1] ""
 "L'authentification à deux facteurs de {count} comptes est réinitialisée."
 
-msgid "Mit Passkey brauchst du dein Passwort nur noch zusammen mit dem Code aus deiner Authenticator-App oder einem Backup-Code."
-msgstr "Avec une clé d'accès, tu n'as besoin de ton mot de passe qu'avec le code de ton application d'authentification ou un code de secours."
-
-msgid "Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich den Code aus deiner Authenticator-App oder einen Backup-Code ein. Danach bist du angemeldet."
-msgstr "Une clé d'accès est configurée pour ton compte. Saisis en plus le code de ton application d'authentification ou un code de secours. Ensuite, tu seras connecté·e."
-
-msgid "Dein neues Passwort ist gesetzt."
-msgstr "Ton nouveau mot de passe est défini."
+#: juntagrico_mfa/templates/juntagrico_mfa/verify.html
+msgid "Bestätige die Anmeldung mit deinem Passkey."
+msgstr "Confirme la connexion avec ta clé d'accès."

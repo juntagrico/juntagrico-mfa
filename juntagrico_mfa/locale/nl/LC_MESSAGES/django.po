@@ -21,12 +21,6 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Tweestapsverificatie"
 
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
-msgstr ""
-"Voor je account is een toegangssleutel ingesteld. Log in met de "
-"toegangssleutel."
-
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Wacht even voor je het opnieuw probeert."
 
@@ -44,9 +38,6 @@ msgstr "Back-upcode"
 
 msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
 msgstr "Te veel foute pogingen. Probeer het later opnieuw."
-
-msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
-msgstr "Deze back-upcode is ongeldig of al gebruikt."
 
 msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
 msgstr "Voor je account is een authenticator-app ingesteld."
@@ -80,9 +71,6 @@ msgstr ""
 msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
 msgstr "Het e-mailadres van je account is gewijzigd."
 
-msgid "Neues Passwort angefordert"
-msgstr "Nieuw wachtwoord aangevraagd"
-
 msgid "Änderung an deiner Anmeldung"
 msgstr "Wijziging aan je inloggegevens"
 
@@ -106,18 +94,6 @@ msgstr "Sessiegeneraties"
 
 msgid "Bitte bestätige zuerst, dass du es bist."
 msgstr "Bevestig eerst dat jij het bent."
-
-msgid ""
-"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
-"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
-msgstr ""
-"Met een toegangssleutel heb je je wachtwoord alleen nog nodig samen met een "
-"back-upcode, voor als je geen toegang meer hebt tot je toegangssleutels."
-
-msgid ""
-"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
-msgstr ""
-"Je wachtwoord wordt niet meer gebruikt zolang je een toegangssleutel hebt."
 
 msgid "Eingerichtet"
 msgstr "Ingesteld"
@@ -149,13 +125,6 @@ msgid ""
 msgstr ""
 "Samen met je wachtwoord, als je geen toegang meer hebt tot je "
 "toegangssleutels. Daarna kun je een nieuwe toegangssleutel instellen."
-
-msgid ""
-"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
-"Passwort vergessen hast."
-msgstr ""
-"Bij het herstellen van je wachtwoord via de link per e-mail, als je je "
-"wachtwoord vergeten bent."
 
 msgid "Bei der Anmeldung nach deinem Passwort."
 msgstr "Bij het inloggen, na je wachtwoord."
@@ -268,12 +237,6 @@ msgid ""
 msgstr ""
 "Log in met je toegangssleutel. Heb je er geen toegang meer toe, neem dan "
 "contact op met %(contact)s."
-
-msgid ""
-"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
-"ignorieren."
-msgstr ""
-"Als je geen nieuw wachtwoord hebt aangevraagd, kun je deze e-mail negeren."
 
 #, python-format
 msgid "Zeitpunkt: %(time)s"
@@ -467,38 +430,6 @@ msgstr "Je browser ondersteunt geen toegangssleutels."
 msgid "Passkey hinzufügen"
 msgstr "Toegangssleutel toevoegen"
 
-msgid ""
-"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
-"es richtig eingetippt wurde."
-msgstr ""
-"Voer je nieuwe wachtwoord twee keer in, zodat we kunnen controleren of het "
-"goed is getypt."
-
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
-"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
-"einrichten."
-msgstr ""
-"Voor je account is een toegangssleutel ingesteld. Voer ook een van je back-"
-"upcodes in. Daarna ben je ingelogd en kun je een nieuwe toegangssleutel "
-"instellen."
-
-msgid "Neues Passwort:"
-msgstr "Nieuw wachtwoord:"
-
-msgid "Passwort wiederholen:"
-msgstr "Wachtwoord herhalen:"
-
-msgid "Mein Passwort ändern"
-msgstr "Mijn wachtwoord wijzigen"
-
-msgid ""
-"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
-" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
-msgstr ""
-"De link om je wachtwoord te herstellen is ongeldig, waarschijnlijk omdat hij"
-" al eens is gebruikt. Herstel je wachtwoord opnieuw."
-
 msgid "Authenticator-App entfernen"
 msgstr "Authenticator-app verwijderen"
 
@@ -655,13 +586,6 @@ msgstr "Deze toegangssleutel hoort bij een ander account."
 msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
 msgstr "Bevestig eerst dat jij het bent: laad de pagina opnieuw."
 
-msgid ""
-"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
-"lösche Passkeys, auf die du keinen Zugriff mehr hast."
-msgstr ""
-"Je nieuwe wachtwoord is ingesteld. Stel nu een nieuwe toegangssleutel in en "
-"verwijder toegangssleutels waartoe je geen toegang meer hebt."
-
 #, python-brace-format
 msgid ""
 "Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
@@ -733,11 +657,6 @@ msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
 msgstr[0] "De tweestapsverificatie van {count} account is gereset."
 msgstr[1] "De tweestapsverificatie van {count} accounts is gereset."
 
-msgid "Mit Passkey brauchst du dein Passwort nur noch zusammen mit dem Code aus deiner Authenticator-App oder einem Backup-Code."
-msgstr "Met een toegangssleutel heb je je wachtwoord alleen nog nodig samen met de code uit je authenticator-app of een back-upcode."
-
-msgid "Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich den Code aus deiner Authenticator-App oder einen Backup-Code ein. Danach bist du angemeldet."
-msgstr "Voor je account is een toegangssleutel ingesteld. Voer ook de code uit je authenticator-app of een back-upcode in. Daarna ben je ingelogd."
-
-msgid "Dein neues Passwort ist gesetzt."
-msgstr "Je nieuwe wachtwoord is ingesteld."
+#: juntagrico_mfa/templates/juntagrico_mfa/verify.html
+msgid "Bestätige die Anmeldung mit deinem Passkey."
+msgstr "Bevestig het inloggen met je toegangssleutel."

@@ -1,35 +1,20 @@
-import inspect
 import json
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric import ec
-from django.contrib.auth import authenticate, user_login_failed
-from django.contrib.auth.backends import ModelBackend
-from django.contrib.auth.models import Group, Permission, User
+from django.contrib.auth.models import User
 from django.core import mail
-from django.core.exceptions import PermissionDenied
 from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
 from django_otp_webauthn.models import WebAuthnCredential
 from juntagrico.entity.member import Member
-from juntagrico.util.auth import LOGIN_ERROR_ATTRIBUTE
 
-from juntagrico_mfa.backends import (
-    AuthenticateWithEmail, PasskeyBackend, passkey_replaces_password, replaces_password,
-)
-from juntagrico_mfa.checks import check_backends
+from juntagrico_mfa.backends import PasskeyBackend
+from juntagrico_mfa.checks import check_backends, check_middleware
 from juntagrico_mfa.helpers import PasskeyHelper
 from juntagrico_mfa.passkey_names import default_name
 
 from . import PASSWORD, MfaTestCase, SoftAuthenticator, b64encode, mfa_settings
-
-
-class TokenBackend(ModelBackend):
-    """Another backend, with other credentials than a password"""
-
-    def authenticate(self, request, token=None):
-        # e.g. "user-1"
-        return User.objects.filter(pk=token.removeprefix('user-')).first() if token else None
 
 
 class PasskeyLoginTests(MfaTestCase):
@@ -162,152 +147,6 @@ class PasskeyBackendTests(MfaTestCase):
         self.assertEqual(PasskeyBackend().get_user(self.member.user.pk), self.member.user)
         # members that were deactivated are logged out
         self.assertIsNone(PasskeyBackend().get_user(self.inactive_member.user.pk))
-
-
-TokenBackendWithPasskey = passkey_replaces_password(TokenBackend)
-
-
-class PasswordBackendTests(MfaTestCase):
-    """The password backends of juntagrico_mfa.backends, with authenticate of Django, as the login view uses them"""
-
-    def setUp(self):
-        self.request = RequestFactory().post('/')
-
-    def authenticate(self, **credentials):
-        return authenticate(self.request, **credentials)
-
-    def test_password(self):
-        # AuthenticateWithEmail of juntagrico: email or username
-        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
-        self.assertEqual(self.authenticate(username=self.member.user.username, password=PASSWORD), self.member.user)
-        self.assertIsNone(self.authenticate(username=self.member.email, password='wrong'))
-        self.assertIsNone(self.authenticate())
-
-    def test_password_refused_with_passkey(self):
-        self.create_passkey(self.member)
-        failed = []
-
-        def receiver(**kwargs):
-            failed.append(kwargs['credentials']['username'])
-
-        user_login_failed.connect(receiver)
-        try:
-            self.assertIsNone(self.authenticate(username=self.member.email, password=PASSWORD))
-            self.assertIsNone(self.authenticate(username=self.member.user.username, password=PASSWORD))
-        finally:
-            user_login_failed.disconnect(receiver)
-        # a failed login, e.g. for django-axes
-        self.assertEqual(failed, [self.member.email, self.member.user.username])
-        # the login page explains it
-        self.assertIn('Passkey', getattr(self.request, LOGIN_ERROR_ATTRIBUTE))
-
-    def test_wrong_password_reveals_nothing(self):
-        self.create_passkey(self.member)
-        self.assertIsNone(self.authenticate(username=self.member.email, password='wrong'))
-        self.assertIsNone(self.authenticate(username='unknown@example.org', password=PASSWORD))
-        self.assertIsNone(getattr(self.request, LOGIN_ERROR_ATTRIBUTE, None))
-
-    def test_password_allowed_with_backup_codes(self):
-        self.create_passkey(self.member)
-        self.create_backup_codes(self.member)
-        # followed by a backup code (middleware)
-        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
-
-    def test_password_allowed_with_totp(self):
-        self.create_passkey(self.member)
-        self.create_totp(self.member)
-        # followed by the code of the app (middleware)
-        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
-
-    @mfa_settings({'totp': False})
-    def test_password_refused_with_disabled_totp(self):
-        self.create_passkey(self.member)
-        self.create_totp(self.member)
-        self.assertIsNone(self.authenticate(username=self.member.email, password=PASSWORD))
-
-    @mfa_settings({'passkey_replaces_password': False})
-    def test_password_allowed_by_setting(self):
-        self.create_passkey(self.member)
-        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
-
-    @mfa_settings({'passkey': False})
-    def test_password_allowed_without_passkeys(self):
-        self.create_passkey(self.member)
-        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
-
-    @override_settings(AUTHENTICATION_BACKENDS=['juntagrico_mfa.backends.PasskeyBackend',
-                                                'juntagrico_mfa.backends.ModelBackend'])
-    def test_model_backend(self):
-        # Django: only the username
-        self.assertEqual(self.authenticate(username=self.member.user.username, password=PASSWORD), self.member.user)
-        self.create_passkey(self.member)
-        self.assertIsNone(self.authenticate(username=self.member.user.username, password=PASSWORD))
-
-    def test_session(self):
-        self.assertEqual(AuthenticateWithEmail().get_user(self.member.user.pk), self.member.user)
-
-    def test_permissions(self):
-        # from ModelBackend, AuthenticateWithEmail is one
-        group = Group.objects.create(name='Betriebsgruppe')
-        group.permissions.add(Permission.objects.get(codename='change_member'))
-        self.member.user.groups.add(group)
-        user = User.objects.get(pk=self.member.user.pk)
-        self.assertTrue(user.has_perm('juntagrico.change_member'))
-        self.assertFalse(user.has_perm('juntagrico.delete_member'))
-        self.assertIn(user, AuthenticateWithEmail().with_perm('juntagrico.change_member'))
-
-
-@override_settings(AUTHENTICATION_BACKENDS=['juntagrico_mfa.backends.PasskeyBackend',
-                                            'juntagrico_mfa.backends.AuthenticateWithEmail',
-                                            'juntagrico_mfa.tests.test_passkeys.TokenBackendWithPasskey'])
-class PasskeyReplacesPasswordTests(MfaTestCase):
-    """The decorator for other password backends, e.g. a customized AuthenticateWithEmail"""
-
-    def authenticate(self, **credentials):
-        return authenticate(RequestFactory().post('/'), **credentials)
-
-    def test_other_backend(self):
-        token = f'user-{self.member.user.pk}'
-        self.assertEqual(self.authenticate(token=token), self.member.user)
-        self.create_passkey(self.member)
-        self.assertIsNone(self.authenticate(token=token))
-
-    @override_settings(AUTHENTICATION_BACKENDS=['juntagrico_mfa.backends.PasskeyBackend',
-                                                'juntagrico_mfa.tests.test_passkeys.TokenBackend'])
-    def test_backend_without_decorator(self):
-        # e.g. with tokens: a passkey does not replace them
-        self.create_passkey(self.member)
-        self.assertEqual(self.authenticate(token=f'user-{self.member.user.pk}'), self.member.user)
-
-    def test_signature(self):
-        # Django passes the credentials only to backends that accept them: no TypeError with a password
-        self.assertEqual(inspect.signature(TokenBackendWithPasskey().authenticate),
-                         inspect.signature(TokenBackend().authenticate))
-        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
-        self.assertIsNone(self.authenticate(other='x'))
-
-    def test_original_unchanged(self):
-        self.assertIsNot(TokenBackendWithPasskey, TokenBackend)
-        self.assertTrue(issubclass(TokenBackendWithPasskey, TokenBackend))
-        self.assertEqual(TokenBackendWithPasskey.__name__, 'TokenBackend')
-        self.assertTrue(replaces_password(TokenBackendWithPasskey))
-        self.assertFalse(replaces_password(TokenBackend))
-        self.create_passkey(self.member)
-        token = f'user-{self.member.user.pk}'
-        self.assertEqual(TokenBackend().authenticate(None, token=token), self.member.user)
-
-    def test_once(self):
-        self.assertIs(passkey_replaces_password(TokenBackendWithPasskey), TokenBackendWithPasskey)
-
-    def test_as_class_decorator(self):
-        @passkey_replaces_password
-        class Backend(TokenBackend):
-            pass
-
-        self.assertTrue(replaces_password(Backend))
-        self.create_passkey(self.member)
-        with self.assertRaises(PermissionDenied):
-            Backend().authenticate(None, token=f'user-{self.member.user.pk}')
 
 
 class PasskeyManagementTests(MfaTestCase):
@@ -497,9 +336,10 @@ class PasskeyCeremonyTests(MfaTestCase):
         passkey.refresh_from_db()
         self.assertEqual(passkey.sign_count, 1)
         self.assertIsNotNone(passkey.last_used_at)
-        # the password does not work any more
+        # the password alone does not work any more: the passkey confirms it
         self.password_login(self.member)
-        self.assertIsNone(self.logged_in_user_id())
+        self.assertFalse(self.is_verified())
+        self.assertEqual(self.client.get(reverse('home')).status_code, 302)
 
     def test_forged_signature(self):
         authenticator = SoftAuthenticator()
@@ -531,44 +371,61 @@ class PasskeyCeremonyTests(MfaTestCase):
         self.assertIsNone(self.logged_in_user_id())
 
 
-class BackendCheckTests(SimpleTestCase):
-    """A wrong configuration would let the password through: manage.py check tells"""
+class CheckTests(SimpleTestCase):
+    """A wrong configuration would let the password through, or no passkey: manage.py check tells"""
 
     PASSKEY = 'juntagrico_mfa.backends.PasskeyBackend'
+    MIDDLEWARE = [
+        'django.contrib.sessions.middleware.SessionMiddleware',
+        'django.contrib.auth.middleware.AuthenticationMiddleware',
+        'django_otp.middleware.OTPMiddleware',
+        'impersonate.middleware.ImpersonateMiddleware',
+        'juntagrico_mfa.middleware.MfaMiddleware',
+        'juntagrico.middleware.RequirePasswordChangeMiddleware',
+    ]
 
     @staticmethod
-    def messages(backends, mfa=None):
+    def backend_ids(backends, mfa=None):
         with override_settings(AUTHENTICATION_BACKENDS=backends, JUNTAGRICO_MFA=mfa or {}):
-            return check_backends(None)
+            return [message.id for message in check_backends(None)]
 
-    def ids(self, backends, mfa=None):
-        return [message.id for message in self.messages(backends, mfa)]
+    @staticmethod
+    def middleware_ids(middleware, mfa=None):
+        with override_settings(MIDDLEWARE=middleware, JUNTAGRICO_MFA=mfa or {}):
+            return [message.id for message in check_middleware(None)]
 
-    def test_ok(self):
-        self.assertEqual(self.ids(['axes.backends.AxesStandaloneBackend', self.PASSKEY,
-                                   'juntagrico_mfa.backends.AuthenticateWithEmail']), [])
-        self.assertEqual(self.ids([self.PASSKEY, 'juntagrico_mfa.backends.ModelBackend',
-                                   'juntagrico_mfa.tests.test_passkeys.TokenBackendWithPasskey']), [])
+    def test_backends(self):
+        self.assertEqual(self.backend_ids(['axes.backends.AxesStandaloneBackend', self.PASSKEY,
+                                           'juntagrico.util.auth.AuthenticateWithEmail']), [])
+        # the password backends stay as they are
+        self.assertEqual(self.backend_ids([self.PASSKEY, 'django.contrib.auth.backends.ModelBackend']), [])
 
     def test_passkey_backend_missing(self):
-        self.assertEqual(self.ids(['juntagrico_mfa.backends.AuthenticateWithEmail']), ['juntagrico_mfa.E001'])
+        backend = 'juntagrico.util.auth.AuthenticateWithEmail'
+        self.assertEqual(self.backend_ids([backend]), ['juntagrico_mfa.E001'])
         # without inactive members
-        self.assertEqual(self.ids(['django_otp_webauthn.backends.WebAuthnBackend',
-                                   'juntagrico_mfa.backends.AuthenticateWithEmail']), ['juntagrico_mfa.E001'])
+        self.assertEqual(self.backend_ids(['django_otp_webauthn.backends.WebAuthnBackend', backend]),
+                         ['juntagrico_mfa.E001'])
+        self.assertEqual(self.backend_ids([backend], {'passkey': False}), [])
 
-    def test_password_backend(self):
-        for path in ['juntagrico.util.auth.AuthenticateWithEmail', 'django.contrib.auth.backends.ModelBackend']:
-            messages = self.messages([self.PASSKEY, path])
-            self.assertEqual([message.id for message in messages], ['juntagrico_mfa.E002'])
-            self.assertIn('juntagrico_mfa.backends.', messages[0].hint)
+    def test_middleware(self):
+        self.assertEqual(self.middleware_ids(self.MIDDLEWARE), [])
+        # impersonate and juntagrico's are optional
+        self.assertEqual(self.middleware_ids(self.MIDDLEWARE[:3] + self.MIDDLEWARE[4:5]), [])
 
-    def test_backends_without_password(self):
-        # e.g. with tokens or RemoteUserBackend (a ModelBackend), and axes
-        self.assertEqual(self.ids(['axes.backends.AxesBackend', self.PASSKEY,
-                                   'juntagrico_mfa.tests.test_passkeys.TokenBackend',
-                                   'django.contrib.auth.backends.RemoteUserBackend']), [])
+    def test_middleware_missing(self):
+        without = [path for path in self.MIDDLEWARE if 'MfaMiddleware' not in path]
+        self.assertEqual(self.middleware_ids(without), ['juntagrico_mfa.E002'])
+        self.assertEqual(self.middleware_ids(without, {'totp': False, 'passkey': False}), [])
 
-    def test_settings(self):
-        backends = ['juntagrico.util.auth.AuthenticateWithEmail']
-        self.assertEqual(self.ids(backends, {'passkey': False}), [])
-        self.assertEqual(self.ids([self.PASSKEY, *backends], {'passkey_replaces_password': False}), [])
+    def test_otp_middleware_missing(self):
+        without = [path for path in self.MIDDLEWARE if 'OTPMiddleware' not in path]
+        self.assertEqual(self.middleware_ids(without), ['juntagrico_mfa.E003'])
+
+    def test_middleware_order(self):
+        first = ['juntagrico_mfa.middleware.MfaMiddleware'] + [
+            path for path in self.MIDDLEWARE if 'MfaMiddleware' not in path]
+        self.assertEqual(self.middleware_ids(first), ['juntagrico_mfa.E004'] * 2)
+        last = [path for path in self.MIDDLEWARE if 'MfaMiddleware' not in path] + [
+            'juntagrico_mfa.middleware.MfaMiddleware']
+        self.assertEqual(self.middleware_ids(last), ['juntagrico_mfa.E004'])
