@@ -416,9 +416,6 @@ msgstr ""
 msgid "Passwort wiederholen:"
 msgstr ""
 
-msgid "Backup-Code:"
-msgstr ""
-
 msgid "Mein Passwort ändern"
 msgstr ""
 
@@ -635,3 +632,12 @@ msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
 msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Mit Passkey brauchst du dein Passwort nur noch zusammen mit dem Code aus deiner Authenticator-App oder einem Backup-Code."
+msgstr ""
+
+msgid "Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich den Code aus deiner Authenticator-App oder einen Backup-Code ein. Danach bist du angemeldet."
+msgstr ""
+
+msgid "Dein neues Passwort ist gesetzt."
+msgstr ""

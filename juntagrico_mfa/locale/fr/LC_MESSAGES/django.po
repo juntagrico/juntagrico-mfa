@@ -494,9 +494,6 @@ msgstr "Nouveau mot de passe :"
 msgid "Passwort wiederholen:"
 msgstr "Répéter le mot de passe :"
 
-msgid "Backup-Code:"
-msgstr "Code de secours :"
-
 msgid "Mein Passwort ändern"
 msgstr "Changer mon mot de passe"
 
@@ -748,3 +745,12 @@ msgstr[0] ""
 "L'authentification à deux facteurs de {count} compte est réinitialisée."
 msgstr[1] ""
 "L'authentification à deux facteurs de {count} comptes est réinitialisée."
+
+msgid "Mit Passkey brauchst du dein Passwort nur noch zusammen mit dem Code aus deiner Authenticator-App oder einem Backup-Code."
+msgstr "Avec une clé d'accès, tu n'as besoin de ton mot de passe qu'avec le code de ton application d'authentification ou un code de secours."
+
+msgid "Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich den Code aus deiner Authenticator-App oder einen Backup-Code ein. Danach bist du angemeldet."
+msgstr "Une clé d'accès est configurée pour ton compte. Saisis en plus le code de ton application d'authentification ou un code de secours. Ensuite, tu seras connecté·e."
+
+msgid "Dein neues Passwort ist gesetzt."
+msgstr "Ton nouveau mot de passe est défini."

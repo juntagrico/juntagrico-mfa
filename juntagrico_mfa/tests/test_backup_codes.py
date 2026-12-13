@@ -180,10 +180,10 @@ class AxesTests(MfaTestCase):
         url = self.client.get(url, follow=True).redirect_chain[-1][0]
         for _ in range(3):
             self.client.post(url, {'new_password1': 'New-Pass-2026-x', 'new_password2': 'New-Pass-2026-x',
-                                   'backup_code': 'wrong-code'})
+                                   'code': 'wrong-code'})
             BackupCodeDevice.objects.filter(user=self.member.user).update(throttling_failure_count=0)
         response = self.client.post(url, {'new_password1': 'New-Pass-2026-x', 'new_password2': 'New-Pass-2026-x',
-                                          'backup_code': 'wrong-code'})
+                                          'code': 'wrong-code'})
         self.assertContains(response, 'Zu viele falsche Versuche')
 
 

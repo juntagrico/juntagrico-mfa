@@ -3,7 +3,6 @@ The second step of the login with the password: verify a second factor.
 """
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
@@ -11,43 +10,12 @@ from django_otp import login as otp_login
 
 from juntagrico_mfa import attempts, mailer, methods, reauth
 from juntagrico_mfa.forms import THROTTLED, CodeForm, PasswordConfirmForm
+from juntagrico_mfa.methods import Throttled, verify_code
 from juntagrico_mfa.models import BackupCodeDevice
 from juntagrico_mfa import views
 from juntagrico_mfa.views import safe_next
 
 LOCKED = gettext_lazy('Zu viele falsche Versuche. Bitte versuche es später nochmals.')
-
-
-def second_factor_devices(user):
-    devices = []
-    if methods.has_totp(user):
-        devices += list(methods.totp_devices(user))
-    if methods.has_backup_codes(user):
-        devices.append(methods.backup_code_device(user))
-    return devices
-
-
-def verify_code(user, code, devices=None):
-    """
-    The device that accepts the code (an authenticator app or a backup code), if any.
-    Raises Throttled, if all devices wait after wrong codes (exponential back-off of django-otp).
-    """
-    if devices is None:
-        devices = second_factor_devices(user)
-    with transaction.atomic():
-        # lock the devices against parallel attempts
-        devices = [type(device).objects.select_for_update().get(pk=device.pk) for device in devices]
-        allowed = [device for device in devices if device.verify_is_allowed()[0]]
-        if devices and not allowed:
-            raise Throttled()
-        for device in allowed:
-            if device.verify_token(code):
-                return device
-    return None
-
-
-class Throttled(Exception):
-    pass
 
 
 @login_required

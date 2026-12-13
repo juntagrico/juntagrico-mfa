@@ -494,9 +494,6 @@ msgstr "Nova palavra-passe:"
 msgid "Passwort wiederholen:"
 msgstr "Repetir palavra-passe:"
 
-msgid "Backup-Code:"
-msgstr "Código de recuperação:"
-
 msgid "Mein Passwort ändern"
 msgstr "Alterar a minha palavra-passe"
 
@@ -743,3 +740,12 @@ msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
 msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
 msgstr[0] "A autenticação de dois fatores de {count} conta está reposta."
 msgstr[1] "A autenticação de dois fatores de {count} contas está reposta."
+
+msgid "Mit Passkey brauchst du dein Passwort nur noch zusammen mit dem Code aus deiner Authenticator-App oder einem Backup-Code."
+msgstr "Com uma chave de acesso, só precisas da tua palavra-passe juntamente com o código da tua aplicação de autenticação ou um código de recuperação."
+
+msgid "Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich den Code aus deiner Authenticator-App oder einen Backup-Code ein. Danach bist du angemeldet."
+msgstr "A tua conta tem uma chave de acesso configurada. Introduz também o código da tua aplicação de autenticação ou um código de recuperação. Depois ficas com sessão iniciada."
+
+msgid "Dein neues Passwort ist gesetzt."
+msgstr "A tua nova palavra-passe está definida."

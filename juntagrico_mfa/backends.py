@@ -30,8 +30,8 @@ def passkey_replaces_password(backend_class):
     """
     For password backends: a passkey replaces the password.
     If the backend accepts the password of an account with a passkey, the login is refused, with a message.
-    With backup codes, the password still works, followed by a backup code (MfaMiddleware):
-    the way back if the passkeys are lost.
+    With a second factor (authenticator app or backup codes), the password still works, followed by the code
+    (MfaMiddleware): the way back if the passkeys are lost, the password is never enough alone.
 
     Returns a subclass, the backend itself stays as it is. As decorator, or e.g. in a module of the project:
 
@@ -47,7 +47,7 @@ def passkey_replaces_password(backend_class):
         user = authenticate(self, request, *args, **kwargs)
         # only after the backend checked the password: the message reveals nothing to anybody else,
         # and the time is the same for all accounts until then
-        if user is not None and methods.password_replaced(user) and not methods.has_backup_codes(user):
+        if user is not None and methods.password_refused(user):
             # the login page of juntagrico adds the technical contact to every error
             auth.set_login_error(request, _('Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an.'))
             # not None: no other backend in AUTHENTICATION_BACKENDS must accept the password. django-axes counts it

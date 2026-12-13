@@ -1,6 +1,7 @@
 """
 Which methods a member has set up, and what follows from that for the login.
 """
+from django.db import transaction
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_otp_webauthn.models import WebAuthnCredential
 
@@ -52,9 +53,22 @@ def has_method(user):
     return has_totp(user) or has_passkey(user)
 
 
+def has_second_factor(user):
+    """A code to enter after the password: from the authenticator app, or a backup code"""
+    return has_totp(user) or has_backup_codes(user)
+
+
 def password_replaced(user):
     """Accounts with a passkey can not log in with only their password"""
     return conf.get('passkey_replaces_password') and has_passkey(user)
+
+
+def password_refused(user):
+    """
+    The password is refused: a passkey replaces it, and there is no second factor to go with it.
+    With a second factor, the password works as for accounts with an authenticator app: never alone.
+    """
+    return password_replaced(user) and not has_second_factor(user)
 
 
 def requires_verification(user):
@@ -114,3 +128,35 @@ def remove_backup_codes_without_method(user):
     """Backup codes are the fallback of the other methods: remove them with the last method"""
     if not has_method(user):
         BackupCodeDevice.objects.filter(user=user).delete()
+
+
+def second_factor_devices(user):
+    devices = []
+    if has_totp(user):
+        devices += list(totp_devices(user))
+    if has_backup_codes(user):
+        devices.append(backup_code_device(user))
+    return devices
+
+
+class Throttled(Exception):
+    pass
+
+
+def verify_code(user, code, devices=None):
+    """
+    The device that accepts the code (an authenticator app or a backup code), if any.
+    Raises Throttled, if all devices wait after wrong codes (exponential back-off of django-otp).
+    """
+    if devices is None:
+        devices = second_factor_devices(user)
+    with transaction.atomic():
+        # lock the devices against parallel attempts
+        devices = [type(device).objects.select_for_update().get(pk=device.pk) for device in devices]
+        allowed = [device for device in devices if device.verify_is_allowed()[0]]
+        if devices and not allowed:
+            raise Throttled()
+        for device in allowed:
+            if device.verify_token(code):
+                return device
+    return None

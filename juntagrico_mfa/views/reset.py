@@ -10,6 +10,7 @@ from juntagrico.config import Config
 
 from juntagrico_mfa import backends, mailer, reauth
 from juntagrico_mfa.forms import MfaPasswordResetForm, MfaSetPasswordForm
+from juntagrico_mfa.models import BackupCodeDevice
 
 
 class PasswordResetView(auth_views.PasswordResetView):
@@ -34,15 +35,18 @@ class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        if form.backup_device is not None:
-            # new password and backup code: logged in and verified, to add a new passkey
+        if form.device is not None:
+            # new password and a second factor: logged in and verified, e.g. to add a new passkey
             auth_login(self.request, form.user, backend=backends.passkey_backend_path())
-            otp_login(self.request, form.backup_device)
+            otp_login(self.request, form.device)
             reauth.mark(self.request)
-            mailer.security_notice(form.user.member, 'backup_code_used')
-            messages.success(self.request, _(
-                'Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein '
-                'und lösche Passkeys, auf die du keinen Zugriff mehr hast.'
-            ))
-            return redirect('mfa')
+            if isinstance(form.device, BackupCodeDevice):
+                mailer.security_notice(form.user.member, 'backup_code_used')
+                messages.success(self.request, _(
+                    'Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein '
+                    'und lösche Passkeys, auf die du keinen Zugriff mehr hast.'
+                ))
+                return redirect('mfa')
+            messages.success(self.request, _('Dein neues Passwort ist gesetzt.'))
+            return redirect('home')
         return response

@@ -29,11 +29,11 @@ class ResetTypoTests(MfaTestCase):
         ])
         url = self.client.get(url, follow=True).redirect_chain[-1][0]
         self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD + 'typo',
-                               'backup_code': codes[0]})
+                               'code': codes[0]})
         self.assertEqual(BackupCodeDevice.objects.get(user=self.member.user).remaining, len(codes))
         # the same code works with the right passwords
         response = self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD,
-                                          'backup_code': codes[0]})
+                                          'code': codes[0]})
         self.assertRedirects(response, reverse('mfa'), fetch_redirect_response=False)
 
 

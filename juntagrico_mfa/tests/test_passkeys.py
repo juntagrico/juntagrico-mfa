@@ -213,6 +213,18 @@ class PasswordBackendTests(MfaTestCase):
         # followed by a backup code (middleware)
         self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
 
+    def test_password_allowed_with_totp(self):
+        self.create_passkey(self.member)
+        self.create_totp(self.member)
+        # followed by the code of the app (middleware)
+        self.assertEqual(self.authenticate(username=self.member.email, password=PASSWORD), self.member.user)
+
+    @mfa_settings({'totp': False})
+    def test_password_refused_with_disabled_totp(self):
+        self.create_passkey(self.member)
+        self.create_totp(self.member)
+        self.assertIsNone(self.authenticate(username=self.member.email, password=PASSWORD))
+
     @mfa_settings({'passkey_replaces_password': False})
     def test_password_allowed_by_setting(self):
         self.create_passkey(self.member)

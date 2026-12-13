@@ -15,7 +15,7 @@ CONTACTS = {'technical': 'it@example.org', 'for_members': 'members@example.org'}
 
 
 class PasswordLockTests(MfaTestCase):
-    """Only a passkey replaces the password"""
+    """A passkey replaces the password: never alone, only with a second factor"""
 
     def test_password_login_without_methods(self):
         self.password_login(self.member)
@@ -61,7 +61,42 @@ class PasswordLockTests(MfaTestCase):
 
 
 class RecoveryLoginTests(MfaTestCase):
-    """Lost passkeys: password and a backup code"""
+    """Lost passkeys: password and a second factor (authenticator app or backup code)"""
+
+    def test_password_and_totp(self):
+        self.create_passkey(self.member)
+        device = self.create_totp(self.member)
+        self.password_login(self.member)
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.assertFalse(self.is_verified())
+        response = self.client.get(reverse('home'))
+        self.assertRedirects(response, reverse('mfa-verify') + '?next=%2F', fetch_redirect_response=False)
+        response = self.client.get(reverse('mfa-verify'))
+        self.assertContains(response, 'Gib den Code aus deiner Authenticator-App ein')
+        self.verify(self.totp_code(device))
+        self.assertTrue(self.is_verified())
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+    def test_password_and_totp_or_backup_code(self):
+        self.create_passkey(self.member)
+        self.create_totp(self.member)
+        codes = self.create_backup_codes(self.member)
+        self.password_login(self.member)
+        response = self.client.get(reverse('mfa-verify'))
+        self.assertContains(response, 'Gib den Code aus deiner Authenticator-App oder einen Backup-Code ein')
+        self.verify(codes[0])
+        self.assertTrue(self.is_verified())
+
+    def test_refused_when_backup_codes_are_used_up(self):
+        self.create_passkey(self.member)
+        codes = self.create_backup_codes(self.member, count=1)
+        self.password_login(self.member)
+        self.verify(codes[0])
+        self.assertTrue(self.is_verified())
+        # no second factor left: the password alone is refused again
+        response = self.password_login(self.member)
+        self.assertIsNone(self.logged_in_user_id())
+        self.assertContains(response, 'Für dein Konto ist ein Passkey eingerichtet')
 
     def test_password_and_backup_code(self):
         self.create_passkey(self.member)
@@ -102,7 +137,7 @@ class PasswordResetTests(MfaTestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('/accounts/reset/', mail.outbox[0].body)
         response, url = self.open_reset_link(self.member)
-        self.assertNotContains(response, 'backup_code')
+        self.assertNotContains(response, 'name="code"')
         self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
         self.member.user.refresh_from_db()
         self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
@@ -128,29 +163,68 @@ class PasswordResetTests(MfaTestCase):
         self.request_reset(self.member)
         self.assertIn('/accounts/reset/', mail.outbox[0].body)
         response, url = self.open_reset_link(self.member)
-        self.assertContains(response, 'name="backup_code"')
+        self.assertContains(response, 'name="code"')
         # the email alone is not enough
         response = self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
         self.assertEqual(response.status_code, 200)
         response = self.client.post(url, {
-            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'backup_code': 'wrong-code'})
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'code': 'wrong-code'})
         self.assertContains(response, 'Dieser Backup-Code ist ungültig')
         self.member.user.refresh_from_db()
         self.assertTrue(self.member.user.check_password(PASSWORD))
         # django-otp waits after a wrong code
         response = self.client.post(url, {
-            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'backup_code': codes[0]})
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'code': codes[0]})
         self.assertContains(response, 'Bitte warte einen Moment')
         BackupCodeDevice.objects.get(user=self.member.user).throttle_reset()
         # with a backup code: new password, logged in and verified, to add a new passkey
         response = self.client.post(url, {
-            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'backup_code': codes[0]})
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'code': codes[0]})
         self.assertRedirects(response, reverse('mfa'), fetch_redirect_response=False)
         self.member.user.refresh_from_db()
         self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
         self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
         self.assertTrue(self.is_verified())
         self.assertEqual(BackupCode.objects.filter(device__user=self.member.user).count(), len(codes) - 1)
+
+    def test_reset_with_passkey_and_totp(self):
+        self.create_passkey(self.member)
+        device = self.create_totp(self.member)
+        self.request_reset(self.member)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+        response, url = self.open_reset_link(self.member)
+        self.assertContains(response, 'name="code"')
+        self.assertContains(response, 'Code aus deiner Authenticator-App oder einen Backup-Code ein. Danach bist du angemeldet.')
+        # the email alone is not enough
+        response = self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post(url, {
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'code': '000000x'})
+        self.assertContains(response, 'Der Code stimmt nicht')
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(PASSWORD))
+        device.throttle_reset()
+        mail.outbox = []
+        response = self.client.post(url, {
+            'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'code': self.totp_code(device)})
+        self.assertRedirects(response, reverse('home'), fetch_redirect_response=False)
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(NEW_PASSWORD))
+        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.assertTrue(self.is_verified())
+        # no backup code used: no security email about it
+        self.assertEqual(mail.outbox, [])
+
+    def test_reset_with_passkey_totp_and_backup_code(self):
+        self.create_passkey(self.member)
+        self.create_totp(self.member)
+        codes = self.create_backup_codes(self.member)
+        self.request_reset(self.member)
+        response, url = self.open_reset_link(self.member)
+        response = self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD, 'code': codes[0]})
+        # a backup code: probably lost passkeys
+        self.assertRedirects(response, reverse('mfa'), fetch_redirect_response=False)
+        self.assertTrue(self.is_verified())
 
     def test_reset_link_requested_before_passkey(self):
         url = self.reset_link(self.member)
@@ -167,7 +241,7 @@ class PasswordResetTests(MfaTestCase):
         self.create_totp(self.member)
         self.request_reset(self.member)
         response, url = self.open_reset_link(self.member)
-        self.assertNotContains(response, 'name="backup_code"')
+        self.assertNotContains(response, 'name="code"')
         self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD})
         self.password_login(self.member, password=NEW_PASSWORD)
         self.assertFalse(self.is_verified())
@@ -211,6 +285,8 @@ class PasswordChangeTests(MfaTestCase):
         self.assertContains(self.assertGet(reverse('profile')), 'nicht mehr verwendet, solange du einen Passkey hast')
         self.create_backup_codes(self.member)
         self.assertContains(self.assertGet(reverse('profile')), 'nur noch zusammen mit einem Backup-Code')
+        self.create_totp(self.member)
+        self.assertContains(self.assertGet(reverse('profile')), 'Code aus deiner Authenticator-App')
 
     @mfa_settings({'passkey_replaces_password': False})
     def test_no_hint_on_staging(self):

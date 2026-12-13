@@ -144,9 +144,15 @@ JUNTAGRICO_MFA = {
 | The account has | Login |
 |---|---|
 | no method | password |
-| passkey | passkey only. The password is refused with a message to use the passkey, unless the account has backup codes |
+| passkey | passkey only. The password is refused with a message to use the passkey |
 | passkey and backup codes | passkey, or password and a backup code (if the passkeys are lost) |
+| passkey and authenticator app | passkey, or password and a code from the app or a backup code |
 | authenticator app | password and a code from the app or a backup code |
+
+The password never works alone once an account has a method, and always together with a second factor
+(authenticator app or backup code). A passkey and an authenticator app can be used together: the app is the way in on
+devices without the passkey. The password and the code of the app can be phished, unlike a passkey: to allow only
+passkeys and backup codes, disable the app (`'totp': False`).
 
 - After the password, every page asks for the second factor first (`/mfa/verify/`), also the django admin.
   An account with a passkey can also confirm with the passkey there.
@@ -156,11 +162,11 @@ JUNTAGRICO_MFA = {
 
 ### Password reset
 
-- Accounts with a passkey and without backup codes get an email to contact the IT contact of juntagrico
+- Accounts with a passkey and without a second factor get an email to contact the IT contact of juntagrico
   (`CONTACTS['technical']`) instead of the reset link.
   The page after the request looks the same for all addresses.
-- Accounts with a passkey and backup codes need a backup code to set the new password. They are then logged in and
-  can add a new passkey.
+- Accounts with a passkey and a second factor need a code of the authenticator app or a backup code to set the new
+  password. They are then logged in, after a backup code on the page to add a new passkey.
 - Accounts with an authenticator app reset their password as usual, the app is still needed to log in.
 
 ## Managing the methods
@@ -208,7 +214,7 @@ project has it (in `INSTALLED_APPS`): wrong codes count as failed logins (signal
 locks the account like after wrong passwords, and the code page logs it out. Why a session was logged out (locked,
 or ended by another session) is shown on a page of its own (`/mfa/logged-out/`): the login page of juntagrico shows
 no messages, they would only appear after the next login. The password of an account with a passkey
-(without backup codes) is refused with `PermissionDenied`, which django-axes also counts as failed login.
+(without a second factor) is refused with `PermissionDenied`, which django-axes also counts as failed login.
 
 ## Security notes
 
