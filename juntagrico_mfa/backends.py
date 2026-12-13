@@ -7,7 +7,7 @@ Authentication backends. In AUTHENTICATION_BACKENDS, instead of the ones of junt
         'juntagrico_mfa.backends.AuthenticateWithEmail',
     )
 
-Other password backends (e.g. LDAP): with passkey_replaces_password. Backends that a passkey does not replace
+Other password backends (e.g. of the project): with passkey_replaces_password. Backends that a passkey does not replace
 (e.g. with tokens) stay as they are.
 """
 import functools
@@ -33,9 +33,11 @@ def passkey_replaces_password(backend_class):
     With a second factor (authenticator app or backup codes), the password still works, followed by the code
     (MfaMiddleware): the way back if the passkeys are lost, the password is never enough alone.
 
-    Returns a subclass, the backend itself stays as it is. As decorator, or e.g. in a module of the project:
+    Returns a subclass, the backend itself stays as it is. E.g. for a backend of the project:
 
-        LDAPBackend = passkey_replaces_password(django_auth_ldap.backend.LDAPBackend)
+        @passkey_replaces_password
+        class MyAuthenticateWithEmail(juntagrico.util.auth.AuthenticateWithEmail):
+            ...  # the project's own changes
     """
     if replaces_password(backend_class):
         return backend_class

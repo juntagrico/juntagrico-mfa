@@ -17,7 +17,7 @@ REPLACEMENTS = {
 
 
 def checks_password(backend_class):
-    """Its authenticate takes a password, e.g. ModelBackend or LDAP. Not e.g. RemoteUserBackend or with tokens."""
+    """Its authenticate takes a password, e.g. ModelBackend. Not e.g. RemoteUserBackend or with tokens."""
     try:
         return 'password' in inspect.signature(backend_class.authenticate).parameters
     except (AttributeError, TypeError, ValueError):

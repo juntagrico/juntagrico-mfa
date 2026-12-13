@@ -261,7 +261,7 @@ class PasswordBackendTests(MfaTestCase):
                                             'juntagrico_mfa.backends.AuthenticateWithEmail',
                                             'juntagrico_mfa.tests.test_passkeys.TokenBackendWithPasskey'])
 class PasskeyReplacesPasswordTests(MfaTestCase):
-    """The decorator for other password backends, e.g. LDAP or a customized AuthenticateWithEmail"""
+    """The decorator for other password backends, e.g. a customized AuthenticateWithEmail"""
 
     def authenticate(self, **credentials):
         return authenticate(RequestFactory().post('/'), **credentials)

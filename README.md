@@ -75,13 +75,16 @@ OTP_WEBAUTHN_ALLOWED_ORIGINS = ['https://my.example.org']
 
 A passkey replaces the password: if a backend accepts the password of an account with a passkey, the login is refused.
 `juntagrico_mfa.backends` has the backends of juntagrico (`AuthenticateWithEmail`) and Django (`ModelBackend`) with
-this rule. For other password backends, e.g. LDAP, use the decorator `passkey_replaces_password`:
+this rule. For other password backends, e.g. your own, use the decorator `passkey_replaces_password`:
 
 ```python
-from django_auth_ldap.backend import LDAPBackend
+from juntagrico.util.auth import AuthenticateWithEmail
 from juntagrico_mfa.backends import passkey_replaces_password
 
-LDAPBackendWithPasskeys = passkey_replaces_password(LDAPBackend)  # in AUTHENTICATION_BACKENDS
+
+@passkey_replaces_password
+class MyAuthenticateWithEmail(AuthenticateWithEmail):  # in AUTHENTICATION_BACKENDS
+    ...  # your changes
 ```
 
 `manage.py check` reports password backends without the rule, and a missing `PasskeyBackend`.
