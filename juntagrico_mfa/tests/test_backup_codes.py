@@ -97,13 +97,6 @@ class BackupCodePageTests(MfaTestCase):
         self.client.post(reverse('mfa-backup-codes'), {'action': 'generate'})
         self.assertContains(self.client.get(reverse('mfa-backup-codes')), 'keinen Zugriff mehr auf deine Passkeys')
 
-    @mfa_settings({'passkey_as_second_factor': False})
-    def test_uses_on_staging(self):
-        self.create_passkey(self.member)
-        response = self.assertGet(reverse('mfa-backup-codes'))
-        self.assertNotContains(response, 'keinen Zugriff mehr auf deine Passkeys')
-        self.assertContains(response, 'nach deinem Passwort')
-
     @mfa_settings({'backup_codes': False})
     def test_disabled(self):
         self.create_passkey(self.member)
@@ -166,6 +159,7 @@ class AxesTests(MfaTestCase):
         self.password_login(self.member)
         response = self.client.post(reverse('mfa-verify'), {'code': self.totp_code(device)}, follow=True)
         self.assertNotContains(response, 'Zu viele falsche Versuche')
+
 
 class AdminTests(MfaTestCase):
     def test_admin(self):

@@ -110,15 +110,9 @@ class PasswordLoginTests(MfaTestCase):
         self.assertVerifyFirst()
         self.assertNotContains(self.client.get(reverse('mfa-verify')), 'name="code"')
 
-    @mfa_settings({'passkey_as_second_factor': False})
-    def test_password_login_on_staging(self):
-        # e.g. on staging: passkeys in addition to the password, to test and debug efficiently
-        self.create_passkey(self.member)
-        self.password_login(self.member)
-        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
-
     @mfa_settings({'passkey': False})
     def test_password_login_with_disabled_passkeys(self):
+        # e.g. on staging with a copy of the database: the passkeys belong to the domain of production
         self.create_passkey(self.member)
         self.password_login(self.member)
         self.assertEqual(self.client.get(reverse('home')).status_code, 200)

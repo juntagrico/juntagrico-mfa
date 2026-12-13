@@ -8,9 +8,6 @@ DEFAULTS = {
     'totp': True,  # authenticator app (time based one time passwords)
     'passkey': True,
     'backup_codes': True,
-    # accounts with a passkey confirm a login with the password with a second factor: the passkey, the authenticator
-    # app or a backup code. If False, the password alone is enough, e.g. on staging, to test with passwords
-    'passkey_as_second_factor': True,
     # invite members without a method on the start page
     'invitation': True,
     # members that must set up a method. Any of these conditions, nobody by default:

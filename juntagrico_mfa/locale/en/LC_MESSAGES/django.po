@@ -437,13 +437,6 @@ msgstr ""
 "again, and your backup codes become invalid. Your account is then less well "
 "protected."
 
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-"This is your last passkey: afterwards you log in with your password and the "
-"authenticator app."
-
 msgid "Setze dazu ein neues Passwort."
 msgstr "To do so, set a new password."
 

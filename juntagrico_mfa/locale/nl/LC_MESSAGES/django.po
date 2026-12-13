@@ -444,13 +444,6 @@ msgstr ""
 "Dit is je laatste methode: daarna log je weer alleen met je wachtwoord in en"
 " worden je back-upcodes ongeldig. Je account is dan minder goed beschermd."
 
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-"Dit is je laatste toegangssleutel: daarna log je in met je wachtwoord en de "
-"authenticator-app."
-
 msgid "Setze dazu ein neues Passwort."
 msgstr "Stel daarvoor een nieuw wachtwoord in."
 

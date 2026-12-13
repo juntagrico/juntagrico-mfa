@@ -447,13 +447,6 @@ msgstr ""
 "e i tuoi codici di backup non saranno più validi. Il tuo account sarà quindi"
 " meno protetto."
 
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-"Questa è la tua ultima passkey: dopo accederai con la password e l'app di "
-"autenticazione."
-
 msgid "Setze dazu ein neues Passwort."
 msgstr "Per farlo, imposta una nuova password."
 

@@ -33,15 +33,20 @@ class MfaMiddleware:
 
     def check(self, request):
         user = request.user
-        if user.is_authenticated and sessions.is_ended(request, getattr(request, 'impersonator', None) or user):
+        if not user.is_authenticated:
+            return None
+        impersonator = getattr(request, 'impersonator', None)
+        # the account of the session: while impersonating, the one of the impersonator
+        state = methods.LoginState(impersonator or user)
+        if sessions.is_ended(request, state.generation):
             return logged_out(request, 'session-ended')
-        if not user.is_authenticated or getattr(request, 'impersonator', None) is not None:
+        if impersonator is not None:
             # the impersonator verified themself
             return None
-        if not user.is_verified() and methods.requires_verification(user):
+        if not user.is_verified() and state.requires_verification:
             if not self.allowed(request, self.verify_allowed):
                 return redirect(self.url('mfa-verify', request))
-        elif methods.is_required(user) and not methods.has_method(user):
+        elif not state.has_method and methods.is_required(user):
             if not self.allowed(request, self.setup_allowed):
                 # the page tells why
                 return redirect(self.url('mfa', request))

@@ -14,13 +14,13 @@
                             Bei der Anmeldung anstelle des Codes aus der Authenticator-App, z.B. wenn du dein Handy verloren hast.
                         {% endblocktrans %}</li>
                     {% endif %}
-                    {% if passkey_as_second_factor %}
+                    {% if passkey %}
                         <li>{% blocktrans trimmed %}
                             Zusammen mit deinem Passwort, wenn du keinen Zugriff mehr auf deine Passkeys hast.
                             Danach kannst du einen neuen Passkey einrichten.
                         {% endblocktrans %}</li>
                     {% endif %}
-                    {% if not totp and not passkey_as_second_factor %}
+                    {% if not totp and not passkey %}
                         <li>{% trans "Bei der Anmeldung nach deinem Passwort." %}</li>
                     {% endif %}
                 </ul>

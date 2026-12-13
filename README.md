@@ -97,11 +97,8 @@ All settings are optional, in one dict:
 JUNTAGRICO_MFA = {
     # methods the members can use
     'totp': True,  # authenticator app
-    'passkey': True,
+    'passkey': True,  # False e.g. on staging with a copy of the database: passkeys only work on their domain
     'backup_codes': True,
-    # accounts with a passkey confirm a login with the password with a second factor (the passkey, the app or a
-    # backup code). False: the password alone is enough, e.g. on staging, to test with passwords
-    'passkey_as_second_factor': True,
     # invite members without a method on the start page
     'invitation': True,
     # members that must set up a method (any of these conditions), nobody by default.
@@ -159,8 +156,7 @@ A stolen session cookie must not be enough to change the login. So:
   confirmation of the last `confirmation_timeout` seconds (`/my/mfa/confirm/`): with a passkey or the authenticator app,
   or with the password for accounts without a method. Logging in counts as confirmation (backup codes only there).
 - **The last method**: if removing a method means that the password alone is used again, the member sets a new
-  password and sees a warning. Removing the last passkey while an authenticator app stays only shows a notice: the
-  password is accepted again, but only with the app.
+  password and sees a warning. While another method stays, the password stays too: it still needs the second factor.
   Members that must use two-factor authentication (`required_for`) can't remove their last method, only replace it:
   set up a new one first.
 - **Clean up**: backup codes are removed with the last method. Removing a method ends all other sessions of the account

@@ -1,12 +1,13 @@
 """
 Which methods a member has set up, and what follows from that for the login.
 """
-from django.db import transaction
+from django.contrib.auth import get_user_model
+from django.db.models import Exists, OuterRef, Subquery
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_otp_webauthn.models import WebAuthnCredential
 
 from juntagrico_mfa import conf
-from juntagrico_mfa.models import BackupCodeDevice
+from juntagrico_mfa.models import BackupCode, BackupCodeDevice, SessionGeneration
 
 TOTP = 'totp'
 PASSKEY = 'passkey'
@@ -53,14 +54,9 @@ def has_method(user):
     return has_totp(user) or has_passkey(user)
 
 
-def passkey_as_second_factor(user):
-    """Accounts with a passkey can not log in with only their password: the passkey confirms it"""
-    return conf.get('passkey_as_second_factor') and has_passkey(user)
-
-
 def requires_verification(user):
     """After the login with the password, the account must verify with a second factor"""
-    return has_totp(user) or has_backup_codes(user) or passkey_as_second_factor(user)
+    return has_method(user) or has_backup_codes(user)
 
 
 def is_required(user):
@@ -117,33 +113,24 @@ def remove_backup_codes_without_method(user):
         BackupCodeDevice.objects.filter(user=user).delete()
 
 
-def second_factor_devices(user):
-    devices = []
-    if has_totp(user):
-        devices += list(totp_devices(user))
-    if has_backup_codes(user):
-        devices.append(backup_code_device(user))
-    return devices
-
-
-class Throttled(Exception):
-    pass
-
-
-def verify_code(user, code, devices=None):
+class LoginState:
     """
-    The device that accepts the code (an authenticator app or a backup code), if any.
-    Raises Throttled, if all devices wait after wrong codes (exponential back-off of django-otp).
+    For MfaMiddleware on each request: the methods of an account and the generation of its sessions, in one query.
+    Like has_totp, has_passkey, has_backup_codes and sessions.current.
     """
-    if devices is None:
-        devices = second_factor_devices(user)
-    with transaction.atomic():
-        # lock the devices against parallel attempts
-        devices = [type(device).objects.select_for_update().get(pk=device.pk) for device in devices]
-        allowed = [device for device in devices if device.verify_is_allowed()[0]]
-        if devices and not allowed:
-            raise Throttled()
-        for device in allowed:
-            if device.verify_token(code):
-                return device
-    return None
+
+    def __init__(self, user):
+        user_id = OuterRef('pk')
+        row = get_user_model().objects.filter(pk=user.pk).values(
+            generation=Subquery(SessionGeneration.objects.filter(user=user_id).values('generation')[:1]),
+            totp=Exists(TOTPDevice.objects.filter(user=user_id, confirmed=True)),
+            passkey=Exists(WebAuthnCredential.objects.filter(user=user_id, confirmed=True)),
+            backup_codes=Exists(BackupCode.objects.filter(device__user=user_id, device__confirmed=True)),
+        ).first() or {}
+        self.generation = row.get('generation') or 0
+        self.has_method = (enabled(TOTP) and row.get('totp', False)) or (enabled(PASSKEY) and row.get('passkey', False))
+        self.has_backup_codes = enabled(BACKUP_CODES) and row.get('backup_codes', False)
+
+    @property
+    def requires_verification(self):
+        return self.has_method or self.has_backup_codes

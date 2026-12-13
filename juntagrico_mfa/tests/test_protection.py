@@ -117,24 +117,17 @@ class LastMethodTests(MfaTestCase):
         response = self.assertGet(reverse('mfa-passkey-delete', args=[passkey.pk]))
         self.assertNotContains(response, 'new_password1')
 
-    def test_last_passkey_of_passwordless_account(self):
-        # the password is used again, but with the authenticator app: no new one
+    def test_last_passkey_with_totp(self):
+        # the password still needs the authenticator app: no new one
         passkey = self.create_passkey(self.member)
         self.create_totp(self.member)
         response = self.assertGet(reverse('mfa-passkey-delete', args=[passkey.pk]))
-        self.assertContains(response, 'Das ist dein letzter Passkey')
         self.assertNotContains(response, 'new_password1')
         self.client.post(reverse('mfa-passkey-delete', args=[passkey.pk]))
         self.assertFalse(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
         self.assertTrue(TOTPDevice.objects.filter(user=self.member.user).exists())
         # still logged in
         self.assertEqual(self.client.get(reverse('mfa')).status_code, 200)
-
-    @mfa_settings({'passkey_as_second_factor': False})
-    def test_last_passkey_with_password(self):
-        passkey = self.create_passkey(self.member)
-        self.create_totp(self.member)
-        self.assertNotContains(self.assertGet(reverse('mfa-passkey-delete', args=[passkey.pk])), 'new_password1')
 
     def test_last_method(self):
         passkey = self.create_passkey(self.member)

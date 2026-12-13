@@ -369,11 +369,6 @@ msgid ""
 "weniger gut geschützt."
 msgstr ""
 
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-
 msgid "Setze dazu ein neues Passwort."
 msgstr ""
 

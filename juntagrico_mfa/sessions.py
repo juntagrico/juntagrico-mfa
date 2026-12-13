@@ -17,9 +17,11 @@ def start(request, user):
     request.session[SESSION_KEY] = current(user)
 
 
-def is_ended(request, user):
-    """The session belongs to an older generation. Sessions from before the installation join the current one."""
-    generation = current(user)
+def is_ended(request, generation):
+    """
+    The session belongs to an older generation than the current one of its user (methods.LoginState).
+    Sessions from before the installation join the current one.
+    """
     if SESSION_KEY not in request.session:
         request.session[SESSION_KEY] = generation
         return False

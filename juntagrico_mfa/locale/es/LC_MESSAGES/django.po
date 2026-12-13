@@ -451,13 +451,6 @@ msgstr ""
 "contraseña y tus códigos de respaldo dejarán de ser válidos. Tu cuenta "
 "estará entonces menos protegida."
 
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-"Esta es tu última clave de acceso: después iniciarás sesión con tu contraseña"
-" y la aplicación de autenticación."
-
 msgid "Setze dazu ein neues Passwort."
 msgstr "Para ello, establece una nueva contraseña."
 
