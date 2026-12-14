@@ -148,6 +148,24 @@ be phished, unlike a passkey: to allow only passkeys and backup codes, disable t
 The password reset of juntagrico stays as it is: it doesn't log in, and the second factor is still needed with the
 new password.
 
+### Backends that count as two factors
+
+A login with another backend can count as two factors on its own, e.g. a login with a provider that asks for two
+factors itself. Such a backend sets `is_2fa_equivalent`, and `MfaMiddleware` asks for no second factor after it:
+
+```python
+class ProviderBackend(BaseBackend):
+    is_2fa_equivalent = True  # the provider asked for two factors
+
+    def authenticate(self, request, **credentials):
+        ...
+```
+
+`django_otp.login()` is not needed (and not possible without a django-otp device of the account): the middleware reads
+the backend of the session. `PasskeyBackend` sets the flag too. The login counts as confirmation for changes of the
+login, like a second factor, for `confirmation_timeout` seconds. `required_for` still applies: as long as the account
+has a password, a method of juntagrico protects it.
+
 ## Managing the methods
 
 A stolen session cookie must not be enough to change the login. So:
@@ -207,6 +225,7 @@ no messages, they would only appear after the next login.
   with personal data there.
 - **Logins without a session** (e.g. HTTP Basic authentication for WebDAV or an API, with `authenticate()` on each
   request) don't pass `MfaMiddleware`: the password alone is enough there. Use tokens or app passwords for them.
+  juntagrico and its admin only use sessions: this concerns views of the project or of other apps.
 - **Disabling a method** in `JUNTAGRICO_MFA` removes the protection of the accounts that use it, without notice.
 - The confirmation is stored in the session: it protects against a stolen session cookie only after
   `confirmation_timeout`. Keep it short.

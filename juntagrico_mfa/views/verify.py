@@ -9,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django_otp import login as otp_login
 
-from juntagrico_mfa import attempts, mailer, methods, reauth
+from juntagrico_mfa import attempts, backends, mailer, methods, reauth
 from juntagrico_mfa.forms import THROTTLED, CodeForm, PasswordConfirmForm
 from juntagrico_mfa.models import BackupCodeDevice
 from juntagrico_mfa import views
@@ -54,7 +54,7 @@ def verify_code(user, code, devices=None):
 def verify(request):
     user = request.user
     next_url = safe_next(request, 'home')
-    if user.is_verified() or not methods.requires_verification(user):
+    if backends.is_verified(request) or not methods.requires_verification(user):
         return redirect(next_url)
     form = CodeForm(request.POST or None)
     if form.is_valid():

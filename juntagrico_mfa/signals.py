@@ -3,7 +3,7 @@ from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from juntagrico.entity.member import Member
 
-from juntagrico_mfa import mailer, methods, reauth, sessions
+from juntagrico_mfa import backends, mailer, methods, reauth, sessions
 
 
 @receiver(user_logged_in)
@@ -11,8 +11,8 @@ def logged_in(sender, request, user, **kwargs):
     if request is None or not hasattr(request, 'session'):
         return
     sessions.start(request, user)
-    # the password (the login with a method confirms the method afterwards)
-    reauth.mark(request, factor=False)
+    # the password (the login with a method confirms the method afterwards), or a backend that counts as two factors
+    reauth.mark(request, factor=backends.is_2fa_equivalent(getattr(user, 'backend', None)))
 
 
 OLD_EMAIL = '_juntagrico_mfa_old_email'

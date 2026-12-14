@@ -1,13 +1,16 @@
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
+from django.test import override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django_otp_webauthn.models import WebAuthnCredential
+from juntagrico.util.auth import AuthenticateWithEmail
 
+from juntagrico_mfa import backends, reauth
 from juntagrico_mfa.models import BackupCode
 
-from . import PASSWORD, MfaTestCase, mfa_settings
+from . import NOBODY, PASSWORD, MfaTestCase, mfa_settings
 
 NEW_PASSWORD = 'New-Mfa-Test-Password-2026'
 
@@ -116,6 +119,47 @@ class PasswordLoginTests(MfaTestCase):
         self.create_passkey(self.member)
         self.password_login(self.member)
         self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+
+
+class ProviderBackend(AuthenticateWithEmail):
+    """As a login with a provider that asks for two factors"""
+    is_2fa_equivalent = True
+
+
+PROVIDER_BACKEND = f'{__name__}.ProviderBackend'
+
+
+@override_settings(AUTHENTICATION_BACKENDS=[backends.PASSKEY_BACKEND, PROVIDER_BACKEND])
+class TwoFactorBackendTests(MfaTestCase):
+    """A backend with is_2fa_equivalent: no second factor after its login"""
+
+    def provider_login(self, member):
+        self.client.logout()
+        self.assertTrue(self.client.login(username=member.email, password=PASSWORD))
+
+    def test_flag(self):
+        self.assertTrue(backends.is_2fa_equivalent(backends.PASSKEY_BACKEND))
+        self.assertTrue(backends.is_2fa_equivalent(PROVIDER_BACKEND))
+        self.assertFalse(backends.is_2fa_equivalent(self.BACKEND))
+        self.assertFalse(backends.is_2fa_equivalent('juntagrico_mfa.tests.Missing'))
+        self.assertFalse(backends.is_2fa_equivalent(None))
+
+    def test_no_second_factor(self):
+        self.create_passkey(self.member)
+        self.create_totp(self.member)
+        self.provider_login(self.member)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        response = self.client.get(reverse('mfa-verify'))
+        self.assertRedirects(response, reverse('home'), fetch_redirect_response=False)
+        # the login confirms changes of the login like a second factor
+        self.assertTrue(self.client.session[reauth.SESSION_KEY]['factor'])
+
+    @mfa_settings({'required_for': {**NOBODY, 'superusers': True}})
+    def test_required_for(self):
+        # the password still logs in to the account: a method of juntagrico is needed anyway
+        self.provider_login(self.admin)
+        response = self.client.get(reverse('home'))
+        self.assertRedirects(response, reverse('mfa') + '?next=%2F', fetch_redirect_response=False)
 
 
 class PasswordResetTests(MfaTestCase):
