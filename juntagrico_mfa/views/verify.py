@@ -8,6 +8,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django_otp import login as otp_login
+from juntagrico.config import Config
 
 from juntagrico_mfa import attempts, backends, mailer, methods, reauth
 from juntagrico_mfa.forms import THROTTLED, CodeForm, PasswordConfirmForm
@@ -88,6 +89,7 @@ def verify(request):
         'has_totp': methods.has_totp(user),
         'has_backup_codes': methods.has_backup_codes(user),
         'has_passkey': methods.has_passkey(user),
+        'contact': Config.contacts('technical'),
     })
 
 

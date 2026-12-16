@@ -41,6 +41,14 @@
             {% trans "Mit Passkey bestätigen" as l_passkey %}
             {% include "juntagrico_mfa/passkey_login.html" with offset=False label=l_passkey %}
         {% endif %}
+        <p class="mt-4 text-muted">
+            {% blocktrans trimmed %}
+                Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, einen Backup-Code oder einen Passkey (falls eingerichtet).
+            {% endblocktrans %}
+            {% blocktrans trimmed %}
+                Hast du keinen Zugriff mehr auf deine Methoden, wende dich an {{ contact }}.
+            {% endblocktrans %}
+        </p>
         <form method="post" action="{% url 'logout' %}" class="mt-4">
             {% csrf_token %}
             <button type="submit" class="btn btn-link p-0">{% trans "Abbrechen und abmelden" %}</button>

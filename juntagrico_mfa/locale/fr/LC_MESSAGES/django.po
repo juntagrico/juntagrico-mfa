@@ -667,3 +667,10 @@ msgstr[1] ""
 #: juntagrico_mfa/templates/juntagrico_mfa/verify.html
 msgid "Bestätige die Anmeldung mit deinem Passkey."
 msgstr "Confirme la connexion avec ta clé d'accès."
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""
+"Pour te connecter, il faut obligatoirement un code de l'application "
+"d'authentification, un code de secours ou une clé d'accès (si configurée)."

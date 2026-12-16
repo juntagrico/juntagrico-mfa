@@ -659,3 +659,10 @@ msgstr[1] "L'autenticazione a due fattori di {count} account è reimpostata."
 #: juntagrico_mfa/templates/juntagrico_mfa/verify.html
 msgid "Bestätige die Anmeldung mit deinem Passkey."
 msgstr "Conferma l'accesso con la tua passkey."
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""
+"Per accedere serve obbligatoriamente un codice dell'app di autenticazione, un "
+"codice di backup o una passkey (se configurata)."

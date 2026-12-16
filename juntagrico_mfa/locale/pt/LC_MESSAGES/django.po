@@ -662,3 +662,10 @@ msgstr[1] "A autenticação de dois fatores de {count} contas está reposta."
 #: juntagrico_mfa/templates/juntagrico_mfa/verify.html
 msgid "Bestätige die Anmeldung mit deinem Passkey."
 msgstr "Confirma o início de sessão com a tua chave de acesso."
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""
+"Para iniciar sessão é obrigatório um código da aplicação de autenticação, um "
+"código de recuperação ou uma chave de acesso (se configurada)."

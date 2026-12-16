@@ -670,3 +670,11 @@ msgstr[2] "La autenticación en dos pasos de {count} cuentas está restablecida.
 #: juntagrico_mfa/templates/juntagrico_mfa/verify.html
 msgid "Bestätige die Anmeldung mit deinem Passkey."
 msgstr "Confirma el inicio de sesión con tu clave de acceso."
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""
+"Para iniciar sesión es imprescindible un código de la aplicación de "
+"autenticación, un código de respaldo o una clave de acceso (si está "
+"configurada)."
