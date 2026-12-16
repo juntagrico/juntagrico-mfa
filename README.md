@@ -226,6 +226,10 @@ no messages, they would only appear after the next login.
 - **Logins without a session** (e.g. HTTP Basic authentication for WebDAV or an API, with `authenticate()` on each
   request) don't pass `MfaMiddleware`: the password alone is enough there. Use tokens or app passwords for them.
   juntagrico and its admin only use sessions: this concerns views of the project or of other apps.
+- **Strong passwords** are not part of juntagrico-mfa: juntagrico has rules for them, also only for some roles
+  (`AUTH_PASSWORD_VALIDATORS` and `RequirePasswordChangeMiddleware`, see "Password Validation" in its documentation).
+  Use them too: accounts without a method only have their password, and with the authenticator app it is still one of
+  the two factors. The rules are checked at the login with the password, not with a passkey.
 - **Disabling a method** in `JUNTAGRICO_MFA` removes the protection of the accounts that use it, without notice.
 - The confirmation is stored in the session: it protects against a stolen session cookie only after
   `confirmation_timeout`. Keep it short.
