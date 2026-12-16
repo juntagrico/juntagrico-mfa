@@ -21,12 +21,6 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Autenticación de dos factores"
 
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
-msgstr ""
-"Tu cuenta tiene configurada una clave de acceso. Inicia sesión con la clave "
-"de acceso."
-
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Espera un momento antes del siguiente intento."
 
@@ -44,9 +38,6 @@ msgstr "Código de respaldo"
 
 msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
 msgstr "Demasiados intentos fallidos. Inténtalo de nuevo más tarde."
-
-msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
-msgstr "Este código de respaldo no es válido o ya se ha usado."
 
 msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
 msgstr "Se ha configurado una aplicación de autenticación para tu cuenta."
@@ -80,9 +71,6 @@ msgstr ""
 msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
 msgstr "Se ha cambiado la dirección de correo electrónico de tu cuenta."
 
-msgid "Neues Passwort angefordert"
-msgstr "Nueva contraseña solicitada"
-
 msgid "Änderung an deiner Anmeldung"
 msgstr "Cambio en tu inicio de sesión"
 
@@ -106,17 +94,6 @@ msgstr "Generaciones de sesión"
 
 msgid "Bitte bestätige zuerst, dass du es bist."
 msgstr "Confirma primero que eres tú."
-
-msgid ""
-"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
-"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
-msgstr ""
-"Con una clave de acceso, solo necesitas tu contraseña junto con un código de"
-" respaldo, por si ya no tienes acceso a tus claves de acceso."
-
-msgid ""
-"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
-msgstr "Tu contraseña ya no se usa mientras tengas una clave de acceso."
 
 msgid "Eingerichtet"
 msgstr "Configurado"
@@ -148,13 +125,6 @@ msgid ""
 msgstr ""
 "Junto con tu contraseña, si ya no tienes acceso a tus claves de acceso. "
 "Después puedes configurar una nueva clave de acceso."
-
-msgid ""
-"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
-"Passwort vergessen hast."
-msgstr ""
-"Al restablecer la contraseña mediante el enlace por correo electrónico, si "
-"has olvidado tu contraseña."
 
 msgid "Bei der Anmeldung nach deinem Passwort."
 msgstr "Al iniciar sesión, después de tu contraseña."
@@ -269,12 +239,6 @@ msgid ""
 msgstr ""
 "Inicia sesión con tu clave de acceso. Si ya no tienes acceso a ella, "
 "contacta con %(contact)s."
-
-msgid ""
-"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
-"ignorieren."
-msgstr ""
-"Si no has solicitado una nueva contraseña, puedes ignorar este correo."
 
 #, python-format
 msgid "Zeitpunkt: %(time)s"
@@ -472,41 +436,6 @@ msgstr "Tu navegador no admite claves de acceso."
 msgid "Passkey hinzufügen"
 msgstr "Añadir clave de acceso"
 
-msgid ""
-"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
-"es richtig eingetippt wurde."
-msgstr ""
-"Introduce tu nueva contraseña dos veces para que podamos comprobar que la "
-"has escrito correctamente."
-
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
-"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
-"einrichten."
-msgstr ""
-"Tu cuenta tiene configurada una clave de acceso. Introduce además uno de tus"
-" códigos de respaldo. Después habrás iniciado sesión y podrás configurar una"
-" nueva clave de acceso."
-
-msgid "Neues Passwort:"
-msgstr "Nueva contraseña:"
-
-msgid "Passwort wiederholen:"
-msgstr "Repetir contraseña:"
-
-msgid "Backup-Code:"
-msgstr "Código de respaldo:"
-
-msgid "Mein Passwort ändern"
-msgstr "Cambiar mi contraseña"
-
-msgid ""
-"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
-" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
-msgstr ""
-"El enlace para restablecer tu contraseña no es válido, probablemente porque "
-"ya se ha usado. Vuelve a restablecer tu contraseña."
-
 msgid "Authenticator-App entfernen"
 msgstr "Eliminar la aplicación de autenticación"
 
@@ -521,13 +450,6 @@ msgstr ""
 "Este es tu último método: después volverás a iniciar sesión solo con tu "
 "contraseña y tus códigos de respaldo dejarán de ser válidos. Tu cuenta "
 "estará entonces menos protegida."
-
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-"Esta es tu última clave de acceso: después iniciarás sesión con tu contraseña"
-" y la aplicación de autenticación."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "Para ello, establece una nueva contraseña."
@@ -670,13 +592,6 @@ msgstr "Esta clave de acceso pertenece a otra cuenta."
 msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
 msgstr "Confirma primero que eres tú: vuelve a cargar la página."
 
-msgid ""
-"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
-"lösche Passkeys, auf die du keinen Zugriff mehr hast."
-msgstr ""
-"Tu nueva contraseña está establecida. Ahora configura una nueva clave de "
-"acceso y elimina las claves de acceso a las que ya no tengas acceso."
-
 #, python-brace-format
 msgid ""
 "Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
@@ -751,3 +666,15 @@ msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
 msgstr[0] "La autenticación en dos pasos de {count} cuenta está restablecida."
 msgstr[1] "La autenticación en dos pasos de {count} cuentas está restablecida."
 msgstr[2] "La autenticación en dos pasos de {count} cuentas está restablecida."
+
+#: juntagrico_mfa/templates/juntagrico_mfa/verify.html
+msgid "Bestätige die Anmeldung mit deinem Passkey."
+msgstr "Confirma el inicio de sesión con tu clave de acceso."
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""
+"Para iniciar sesión es imprescindible un código de la aplicación de "
+"autenticación, un código de respaldo o una clave de acceso (si está "
+"configurada)."

@@ -21,10 +21,6 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Two-factor authentication"
 
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
-msgstr "A passkey is set up for your account. Log in with the passkey."
-
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Please wait a moment before trying again."
 
@@ -42,9 +38,6 @@ msgstr "Backup code"
 
 msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
 msgstr "Too many wrong attempts. Please try again later."
-
-msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
-msgstr "This backup code is invalid or has already been used."
 
 msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
 msgstr "An authenticator app was set up for your account."
@@ -76,9 +69,6 @@ msgstr "Two-factor authentication was turned off and a new password was set."
 msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
 msgstr "The email address of your account was changed."
 
-msgid "Neues Passwort angefordert"
-msgstr "New password requested"
-
 msgid "Änderung an deiner Anmeldung"
 msgstr "Change to your login"
 
@@ -102,17 +92,6 @@ msgstr "Session generations"
 
 msgid "Bitte bestätige zuerst, dass du es bist."
 msgstr "Please confirm that it is you first."
-
-msgid ""
-"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
-"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
-msgstr ""
-"With a passkey, you only need your password together with a backup code, in "
-"case you no longer have access to your passkeys."
-
-msgid ""
-"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
-msgstr "Your password is no longer used as long as you have a passkey."
 
 msgid "Eingerichtet"
 msgstr "Set up"
@@ -143,13 +122,6 @@ msgid ""
 msgstr ""
 "Together with your password, if you no longer have access to your passkeys. "
 "Afterwards you can set up a new passkey."
-
-msgid ""
-"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
-"Passwort vergessen hast."
-msgstr ""
-"When resetting your password via the link by email, if you forgot your "
-"password."
 
 msgid "Bei der Anmeldung nach deinem Passwort."
 msgstr "When logging in, after your password."
@@ -261,11 +233,6 @@ msgid ""
 msgstr ""
 "Log in with your passkey. If you no longer have access to it, contact "
 "%(contact)s."
-
-msgid ""
-"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
-"ignorieren."
-msgstr "If you did not request a new password, you can ignore this email."
 
 #, python-format
 msgid "Zeitpunkt: %(time)s"
@@ -455,40 +422,6 @@ msgstr "Your browser doesn't support passkeys."
 msgid "Passkey hinzufügen"
 msgstr "Add passkey"
 
-msgid ""
-"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
-"es richtig eingetippt wurde."
-msgstr ""
-"Please enter your new password twice so we can check that it was typed "
-"correctly."
-
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
-"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
-"einrichten."
-msgstr ""
-"A passkey is set up for your account. Also enter one of your backup codes. "
-"Then you are logged in and can set up a new passkey."
-
-msgid "Neues Passwort:"
-msgstr "New password:"
-
-msgid "Passwort wiederholen:"
-msgstr "Repeat password:"
-
-msgid "Backup-Code:"
-msgstr "Backup code:"
-
-msgid "Mein Passwort ändern"
-msgstr "Change my password"
-
-msgid ""
-"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
-" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
-msgstr ""
-"The link to reset your password is invalid, probably because it has already "
-"been used. Please reset your password again."
-
 msgid "Authenticator-App entfernen"
 msgstr "Remove authenticator app"
 
@@ -503,13 +436,6 @@ msgstr ""
 "This is your last method: afterwards you log in with only your password "
 "again, and your backup codes become invalid. Your account is then less well "
 "protected."
-
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-"This is your last passkey: afterwards you log in with your password and the "
-"authenticator app."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "To do so, set a new password."
@@ -642,13 +568,6 @@ msgstr "This passkey belongs to another account."
 msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
 msgstr "Please confirm that it is you first: reload the page."
 
-msgid ""
-"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
-"lösche Passkeys, auf die du keinen Zugriff mehr hast."
-msgstr ""
-"Your new password is set. Now set up a new passkey and delete passkeys you "
-"no longer have access to."
-
 #, python-brace-format
 msgid ""
 "Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
@@ -717,3 +636,14 @@ msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
 msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
 msgstr[0] "The two-factor authentication of {count} account is reset."
 msgstr[1] "The two-factor authentication of {count} accounts is reset."
+
+#: juntagrico_mfa/templates/juntagrico_mfa/verify.html
+msgid "Bestätige die Anmeldung mit deinem Passkey."
+msgstr "Confirm the login with your passkey."
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""
+"Logging in always requires a code from the authenticator app, a backup code "
+"or a passkey (if set up)."

@@ -1,52 +1,69 @@
 """
-Checks of the configuration (manage.py check, also at the start): a wrong one would let the password through.
+Checks of the configuration (manage.py check, also at the start).
+MfaMiddleware asks for the second factor after the password: without it, or in the wrong place, the password is enough.
 """
 from django.conf import settings
-from django.contrib.auth.backends import ModelBackend
-from django.core.checks import Error, Warning, register
+from django.core.checks import Error, register
 from django.utils.module_loading import import_string
 
-from juntagrico_mfa import backends, conf
+from juntagrico_mfa import backends, methods
+
+MIDDLEWARE = 'juntagrico_mfa.middleware.MfaMiddleware'
+# MfaMiddleware must come after these (if installed), and before those
+AFTER = ('django_otp.middleware.OTPMiddleware', 'impersonate.middleware.ImpersonateMiddleware')
+BEFORE = ('juntagrico.middleware.RequirePasswordChangeMiddleware',)
+REQUIRED = ('django_otp.middleware.OTPMiddleware',)
+
+
+@register('security')
+def check_middleware(app_configs, **kwargs):
+    if not methods.any_enabled():
+        return []
+    middleware = list(settings.MIDDLEWARE)
+    if MIDDLEWARE not in middleware:
+        return [Error(
+            f'{MIDDLEWARE} is missing in MIDDLEWARE.',
+            hint='Without it, the password is enough to log in to accounts with a second factor.',
+            id='juntagrico_mfa.E002',
+        )]
+    errors = [Error(
+        f'{path} is missing in MIDDLEWARE.',
+        hint=f'{MIDDLEWARE} needs it to know if the second factor is verified.',
+        id='juntagrico_mfa.E003',
+    ) for path in REQUIRED if path not in middleware]
+    position = middleware.index(MIDDLEWARE)
+    for path in AFTER:
+        if path in middleware and middleware.index(path) > position:
+            errors.append(Error(
+                f'{MIDDLEWARE} must come after {path} in MIDDLEWARE.',
+                id='juntagrico_mfa.E004',
+            ))
+    for path in BEFORE:
+        if path in middleware and middleware.index(path) < position:
+            errors.append(Error(
+                f'{MIDDLEWARE} must come before {path} in MIDDLEWARE.',
+                id='juntagrico_mfa.E004',
+            ))
+    return errors
 
 
 @register('security')
 def check_backends(app_configs, **kwargs):
-    configured = list(settings.AUTHENTICATION_BACKENDS)
-    password_backends = conf.get('auth_backends')
-    errors = []
-    if backends.PATH not in configured:
-        errors.append(Error(
-            f'{backends.PATH} is missing in AUTHENTICATION_BACKENDS.',
-            hint='It replaces the password backends, put them into JUNTAGRICO_MFA["auth_backends"].',
-            id='juntagrico_mfa.E001',
-        ))
-    if backends.PATH in password_backends:
-        errors.append(Error(
-            f'{backends.PATH} must not be in JUNTAGRICO_MFA["auth_backends"].',
-            id='juntagrico_mfa.E002',
-        ))
-    for path in configured:
-        if path == backends.PATH:
-            continue
-        if path in password_backends:
-            errors.append(Error(
-                f'{path} is in AUTHENTICATION_BACKENDS and in JUNTAGRICO_MFA["auth_backends"].',
-                hint='Remove it from AUTHENTICATION_BACKENDS: there, it would accept the password of accounts '
-                     'with a passkey.',
-                id='juntagrico_mfa.E003',
-            ))
-            continue
-        # AxesBackend of django-axes is a ModelBackend, but only checks the lockout
+    if not methods.enabled(methods.PASSKEY):
+        return []
+    for path in settings.AUTHENTICATION_BACKENDS:
+        # django-axes only checks the lockout. Not imported: its models need the app
         if path.startswith('axes.'):
             continue
         try:
             backend = import_string(path)
         except ImportError:
+            # Django reports it at the login
             continue
-        if isinstance(backend, type) and issubclass(backend, ModelBackend):
-            errors.append(Warning(
-                f'{path} in AUTHENTICATION_BACKENDS checks passwords, but not with juntagrico-mfa.',
-                hint='Move it to JUNTAGRICO_MFA["auth_backends"]: a passkey replaces the password only there.',
-                id='juntagrico_mfa.W001',
-            ))
-    return errors
+        if isinstance(backend, type) and issubclass(backend, backends.PasskeyBackend):
+            return []
+    return [Error(
+        f'{backends.PASSKEY_BACKEND} is missing in AUTHENTICATION_BACKENDS.',
+        hint='Without it, members can not log in with their passkey.',
+        id='juntagrico_mfa.E001',
+    )]

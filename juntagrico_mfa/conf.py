@@ -8,12 +8,6 @@ DEFAULTS = {
     'totp': True,  # authenticator app (time based one time passwords)
     'passkey': True,
     'backup_codes': True,
-    # the password backends, used by juntagrico_mfa.backends.MfaBackend instead of AUTHENTICATION_BACKENDS:
-    # a passkey replaces them
-    'auth_backends': ['juntagrico.util.auth.AuthenticateWithEmail'],
-    # a passkey replaces the password: accounts with a passkey can not log in with their password.
-    # Set to False e.g. on staging, to test with passwords
-    'passkey_replaces_password': True,
     # invite members without a method on the start page
     'invitation': True,
     # members that must set up a method. Any of these conditions, nobody by default:
@@ -21,7 +15,7 @@ DEFAULTS = {
         'superusers': False,
         'staff': False,
         'permissions': False,  # members with any permission, directly or by a group
-        'groups': [],  # names of groups
+        'groups': [],  # names of groups, or True: members of any group, also of groups without permissions
         'area_coordinators': False,  # coordinators of activity areas that can see the members
         'depot_coordinators': False,  # coordinators of depots that can see the members
     },

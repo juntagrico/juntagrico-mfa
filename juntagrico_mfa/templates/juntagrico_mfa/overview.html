@@ -6,17 +6,17 @@
 {% block content %}
     <div class="row mb-3">
         <div class="col-md-9">
+            {% if required and not has_method %}
+                <div class="alert alert-warning">
+                    {% trans "Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Richte bitte eine Methode ein." %}
+                </div>
+            {% endif %}
             <p>
                 {% blocktrans trimmed %}
                     Mit einer Zwei-Faktor-Anmeldung braucht es zum Anmelden mehr als dein Passwort.
                     So bleibt dein Konto geschützt, auch wenn jemand dein Passwort kennt.
                 {% endblocktrans %}
             </p>
-            {% if required and not has_method %}
-                <div class="alert alert-warning">
-                    {% trans "Für dein Konto ist eine Zwei-Faktor-Anmeldung vorgeschrieben. Richte bitte eine Methode ein." %}
-                </div>
-            {% endif %}
             {% if not fresh and not impersonating %}
                 <div class="alert alert-info mfa-confirm-needed">
                     {% blocktrans trimmed %}
@@ -42,13 +42,11 @@
                         Mit einem Passkey meldest du dich ohne Passwort an, z.B. mit Fingerabdruck, Gesichtserkennung
                         oder der PIN deines Geräts. Er kann nicht erraten oder auf einer gefälschten Seite abgefangen werden.
                     {% endblocktrans %}
-                    {% if passkey_replaces_password %}
-                        {% blocktrans trimmed %}
-                            Sobald du einen Passkey eingerichtet hast, kannst du dich nicht mehr nur mit deinem Passwort anmelden.
-                            Richte am besten auf jedem Gerät, mit dem du dich anmeldest, einen Passkey ein
-                            oder nutze die Synchronisation zwischen deinen Geräten.
-                        {% endblocktrans %}
-                    {% endif %}
+                    {% blocktrans trimmed %}
+                        Sobald du einen Passkey eingerichtet hast, kannst du dich nicht mehr nur mit deinem Passwort anmelden.
+                        Richte am besten auf jedem Gerät, mit dem du dich anmeldest, einen Passkey ein
+                        oder nutze die Synchronisation zwischen deinen Geräten.
+                    {% endblocktrans %}
                 </p>
                 {% if passkeys %}
                     <table class="table passkeys">
@@ -166,7 +164,7 @@
         </div>
     {% endif %}
 
-    {% if passkey_enabled and passkey_replaces_password %}
+    {% if passkey_enabled %}
         <div class="row mb-4">
             <div class="col-md-9 text-muted">
                 {% if backup_codes_enabled %}
