@@ -2,6 +2,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from django.urls import reverse
 from django_otp.plugins.otp_totp.models import TOTPDevice
+from juntagrico.config import Config
 
 from juntagrico_mfa.models import BackupCodeDevice
 from juntagrico_mfa.views.manage import PENDING_CODES_KEY, totp_url
@@ -88,6 +89,9 @@ class TotpVerifyTests(MfaTestCase):
         response = self.client.get(reverse('mfa-verify'))
         self.assertContains(response, 'Gib den Code aus deiner Authenticator-App ein')
         self.assertNotContains(response, 'passkey-verification-button')
+        # what is needed, and the contact for members that lost everything: they can't reach the other pages
+        self.assertContains(response, 'Für die Anmeldung braucht es zwingend')
+        self.assertContains(response, f'wende dich an {Config.contacts("technical")}')
         response = self.verify(self.totp_code(device), next_url='/my/profile')
         self.assertRedirects(response, '/my/profile', fetch_redirect_response=False)
         self.assertTrue(self.is_verified())

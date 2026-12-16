@@ -21,10 +21,6 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr ""
 
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
-msgstr ""
-
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr ""
 
@@ -41,9 +37,6 @@ msgid "Backup-Code"
 msgstr ""
 
 msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
-msgstr ""
-
-msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
 msgstr ""
 
 msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
@@ -74,9 +67,6 @@ msgstr ""
 msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
 msgstr ""
 
-msgid "Neues Passwort angefordert"
-msgstr ""
-
 msgid "Änderung an deiner Anmeldung"
 msgstr ""
 
@@ -101,15 +91,6 @@ msgstr ""
 msgid "Bitte bestätige zuerst, dass du es bist."
 msgstr ""
 
-msgid ""
-"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
-"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
-msgstr ""
-
-msgid ""
-"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
-msgstr ""
-
 msgid "Eingerichtet"
 msgstr ""
 
@@ -132,11 +113,6 @@ msgstr ""
 msgid ""
 "Zusammen mit deinem Passwort, wenn du keinen Zugriff mehr auf deine Passkeys"
 " hast. Danach kannst du einen neuen Passkey einrichten."
-msgstr ""
-
-msgid ""
-"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
-"Passwort vergessen hast."
 msgstr ""
 
 msgid "Bei der Anmeldung nach deinem Passwort."
@@ -223,24 +199,6 @@ msgid "Erledigt"
 msgstr ""
 
 msgid "Bitte prüfe das Konto und nimm mit der Person Kontakt auf."
-msgstr ""
-
-#, python-format
-msgid ""
-"Du hast ein neues Passwort für \"%(c_organisation_name)s\" angefordert. Für "
-"dein Konto ist ein Passkey eingerichtet, der das Passwort ersetzt. Deshalb "
-"kann das Passwort nicht zurückgesetzt werden."
-msgstr ""
-
-#, python-format
-msgid ""
-"Melde dich mit deinem Passkey an. Hast du keinen Zugriff mehr darauf, wende "
-"dich an %(contact)s."
-msgstr ""
-
-msgid ""
-"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
-"ignorieren."
 msgstr ""
 
 #, python-format
@@ -399,34 +357,6 @@ msgstr ""
 msgid "Passkey hinzufügen"
 msgstr ""
 
-msgid ""
-"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
-"es richtig eingetippt wurde."
-msgstr ""
-
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
-"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
-"einrichten."
-msgstr ""
-
-msgid "Neues Passwort:"
-msgstr ""
-
-msgid "Passwort wiederholen:"
-msgstr ""
-
-msgid "Backup-Code:"
-msgstr ""
-
-msgid "Mein Passwort ändern"
-msgstr ""
-
-msgid ""
-"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
-" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
-msgstr ""
-
 msgid "Authenticator-App entfernen"
 msgstr ""
 
@@ -437,11 +367,6 @@ msgid ""
 "Das ist deine letzte Methode: danach meldest du dich wieder nur mit deinem "
 "Passwort an, und deine Backup-Codes werden ungültig. Dein Konto ist dann "
 "weniger gut geschützt."
-msgstr ""
-
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
 msgstr ""
 
 msgid "Setze dazu ein neues Passwort."
@@ -569,11 +494,6 @@ msgstr ""
 msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
 msgstr ""
 
-msgid ""
-"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
-"lösche Passkeys, auf die du keinen Zugriff mehr hast."
-msgstr ""
-
 #, python-brace-format
 msgid ""
 "Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
@@ -635,3 +555,12 @@ msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
 msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
 msgstr[0] ""
 msgstr[1] ""
+
+#: juntagrico_mfa/templates/juntagrico_mfa/verify.html
+msgid "Bestätige die Anmeldung mit deinem Passkey."
+msgstr ""
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""

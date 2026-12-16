@@ -2,17 +2,10 @@
 import hashlib
 from unittest.mock import patch
 
-from django.contrib.auth import base_user
-from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
-from django.core.exceptions import PermissionDenied
-from django.test import RequestFactory, override_settings
+from django.test import override_settings
 from django.urls import reverse
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
-from juntagrico.util.auth import AuthenticateWithEmail
 
-from juntagrico_mfa.backends import MfaBackend
 from juntagrico_mfa.models import BackupCode, BackupCodeDevice, normalize_code
 
 from . import NEW_PASSWORDS, PASSWORD, MfaTestCase, mfa_settings
@@ -20,58 +13,17 @@ from . import NEW_PASSWORDS, PASSWORD, MfaTestCase, mfa_settings
 NEW_PASSWORD = 'New-Mfa-Test-Password-2026'
 
 
-class ResetTypoTests(MfaTestCase):
-    def test_typo_keeps_backup_code(self):
-        self.create_passkey(self.member)
-        codes = self.create_backup_codes(self.member)
-        url = reverse('password_reset_confirm', args=[
-            urlsafe_base64_encode(force_bytes(self.member.user.pk)), default_token_generator.make_token(self.member.user)
-        ])
-        url = self.client.get(url, follow=True).redirect_chain[-1][0]
-        self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD + 'typo',
-                               'backup_code': codes[0]})
-        self.assertEqual(BackupCodeDevice.objects.get(user=self.member.user).remaining, len(codes))
-        # the same code works with the right passwords
-        response = self.client.post(url, {'new_password1': NEW_PASSWORD, 'new_password2': NEW_PASSWORD,
-                                          'backup_code': codes[0]})
-        self.assertRedirects(response, reverse('mfa'), fetch_redirect_response=False)
-
-
 class UsernameLoginTests(MfaTestCase):
-    def test_username_refused_with_passkey(self):
+    def test_username_with_passkey(self):
+        # like with the email: the passkey confirms
         self.create_passkey(self.member)
-        response = self.client.post(reverse('login'), {'username': self.member.user.username, 'password': PASSWORD})
-        self.assertIsNone(self.logged_in_user_id())
-        self.assertContains(response, 'Für dein Konto ist ein Passkey eingerichtet')
+        self.client.post(reverse('login'), {'username': self.member.user.username, 'password': PASSWORD})
+        self.assertFalse(self.is_verified())
+        self.assertEqual(self.client.get(reverse('home')).status_code, 302)
 
     def test_username_without_passkey(self):
         self.client.post(reverse('login'), {'username': self.member.user.username, 'password': PASSWORD})
         self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
-
-
-class TimingTests(MfaTestCase):
-    """
-    The time must not reveal which accounts exist or have a passkey:
-    MfaBackend hashes no password itself, the password backends (here AuthenticateWithEmail) take as long as without it.
-    """
-
-    @staticmethod
-    def hashes(backend, username, password):
-        request = RequestFactory().post('/')
-        with patch.object(base_user, 'make_password', wraps=base_user.make_password) as make_password, \
-                patch.object(base_user, 'check_password', wraps=base_user.check_password) as check_password:
-            try:
-                backend.authenticate(request, username=username, password=password)
-            except PermissionDenied:
-                pass
-        return make_password.call_count + check_password.call_count
-
-    def test_no_additional_hashes(self):
-        self.create_passkey(self.member2)
-        for username, password in [(self.member.email, PASSWORD), (self.member.email, 'wrong'),
-                                   ('unknown@example.org', PASSWORD), (self.member2.email, PASSWORD)]:
-            self.assertEqual(self.hashes(MfaBackend(), username, password),
-                             self.hashes(AuthenticateWithEmail(), username, password), username)
 
 
 class BackupCodeHashTests(MfaTestCase):

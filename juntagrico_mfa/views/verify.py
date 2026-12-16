@@ -8,8 +8,9 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django_otp import login as otp_login
+from juntagrico.config import Config
 
-from juntagrico_mfa import attempts, mailer, methods, reauth
+from juntagrico_mfa import attempts, backends, mailer, methods, reauth
 from juntagrico_mfa.forms import THROTTLED, CodeForm, PasswordConfirmForm
 from juntagrico_mfa.models import BackupCodeDevice
 from juntagrico_mfa import views
@@ -25,6 +26,10 @@ def second_factor_devices(user):
     if methods.has_backup_codes(user):
         devices.append(methods.backup_code_device(user))
     return devices
+
+
+class Throttled(Exception):
+    pass
 
 
 def verify_code(user, code, devices=None):
@@ -46,15 +51,11 @@ def verify_code(user, code, devices=None):
     return None
 
 
-class Throttled(Exception):
-    pass
-
-
 @login_required
 def verify(request):
     user = request.user
     next_url = safe_next(request, 'home')
-    if user.is_verified() or not methods.requires_verification(user):
+    if backends.is_verified(request) or not methods.requires_verification(user):
         return redirect(next_url)
     form = CodeForm(request.POST or None)
     if form.is_valid():
@@ -88,6 +89,7 @@ def verify(request):
         'has_totp': methods.has_totp(user),
         'has_backup_codes': methods.has_backup_codes(user),
         'has_passkey': methods.has_passkey(user),
+        'contact': Config.contacts('technical'),
     })
 
 

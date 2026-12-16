@@ -7,7 +7,7 @@
 Two-factor authentication for [juntagrico](https://github.com/juntagrico/juntagrico):
 
 - **Passkeys**: login without password, with fingerprint, face recognition or the PIN of the device.
-  A passkey counts as two factors and replaces the password.
+  A passkey counts as two factors: once an account has one, the password alone is no longer enough.
 - **Authenticator app** (TOTP): a code from an app like Google Authenticator after the password.
 - **Backup codes**: single use codes, if the other methods are not available. Shown once and stored as hashes only.
 
@@ -61,10 +61,8 @@ MIDDLEWARE = [
 
 AUTHENTICATION_BACKENDS = (
     # 'axes.backends.AxesStandaloneBackend',  # if you use django-axes, first
-    # login with passkeys, and with the password backends of JUNTAGRICO_MFA['auth_backends']
-    # (default: AuthenticateWithEmail of juntagrico). Replaces them here: they refuse accounts with a passkey
-    'juntagrico_mfa.backends.MfaBackend',
-    # backends that a passkey does not replace, e.g. with tokens
+    'juntagrico_mfa.backends.PasskeyBackend',
+    'juntagrico.util.auth.AuthenticateWithEmail',  # and your other backends, as they are
 )
 
 # Passkeys (django-otp-webauthn): the domain of your juntagrico, without protocol and port
@@ -73,16 +71,13 @@ OTP_WEBAUTHN_RP_NAME = 'My cooperative'
 OTP_WEBAUTHN_ALLOWED_ORIGINS = ['https://my.example.org']
 ```
 
-`MfaBackend` checks the password with the backends of the setting `auth_backends`. If one of them accepts the
-password of an account with a passkey, the login is refused. Sessions and permissions also come from these backends.
-Don't put them into `AUTHENTICATION_BACKENDS` too: there, they would accept the password. `manage.py check` tells.
+The password backends stay as they are: after any login without a passkey, `MfaMiddleware` asks for the second
+factor. `manage.py check` reports a missing `PasskeyBackend`, and a missing or misplaced `MfaMiddleware`.
 
 Passkeys only work on HTTPS and on `localhost`, not on IP addresses like `127.0.0.1`.
 Changing `OTP_WEBAUTHN_RP_ID` later makes all passkeys invalid.
 
 ### urls.py
-
-Before `juntagrico.urls`: juntagrico-mfa replaces the password reset of juntagrico (same URLs).
 
 ```python
 urlpatterns = [
@@ -102,12 +97,8 @@ All settings are optional, in one dict:
 JUNTAGRICO_MFA = {
     # methods the members can use
     'totp': True,  # authenticator app
-    'passkey': True,
+    'passkey': True,  # False e.g. on staging with a copy of the database: passkeys only work on their domain
     'backup_codes': True,
-    # the password backends, instead of in AUTHENTICATION_BACKENDS (see above): a passkey replaces them
-    'auth_backends': ['juntagrico.util.auth.AuthenticateWithEmail'],
-    # accounts with a passkey can't log in with only their password. False e.g. on staging, to test with passwords
-    'passkey_replaces_password': True,
     # invite members without a method on the start page
     'invitation': True,
     # members that must set up a method (any of these conditions), nobody by default.
@@ -116,7 +107,7 @@ JUNTAGRICO_MFA = {
         'superusers': False,
         'staff': False,
         'permissions': False,  # members with any permission, directly or by a group
-        'groups': [],  # names of groups, e.g. ['Betriebsgruppe']
+        'groups': [],  # names of groups, e.g. ['Betriebsgruppe'], or True: any group, also without permissions
         'area_coordinators': False,  # coordinators of activity areas that can see the members
         'depot_coordinators': False,  # coordinators of depots that can see the members
     },
@@ -134,27 +125,46 @@ JUNTAGRICO_MFA = {
 
 ## How the login works
 
-| The account has | Login |
-|---|---|
-| no method | password |
-| passkey | passkey only. The password is refused with a message to use the passkey, unless the account has backup codes |
-| passkey and backup codes | passkey, or password and a backup code (if the passkeys are lost) |
-| authenticator app | password and a code from the app or a backup code |
+| The account has | Login | After the password, confirm with |
+|---|---|---|
+| no method | password | - |
+| passkey | passkey, or password | the passkey |
+| passkey and backup codes | passkey, or password | the passkey or a backup code (if the passkeys are lost) |
+| passkey and authenticator app | passkey, or password | the passkey, a code from the app or a backup code |
+| authenticator app | password | a code from the app or a backup code |
 
-- After the password, every page asks for the second factor first (`/mfa/verify/`), also the django admin.
-  An account with a passkey can also confirm with the passkey there.
+The password never works alone once an account has a method. The second factor is checked in one place, `MfaMiddleware`:
+after the password, every page asks for it first (`/mfa/verify/`), also the django admin. The password backends don't
+need to know about it, and a login with the passkey directly needs no second step. A passkey and an authenticator app
+can be used together: the app is the way in on devices without the passkey. The password and the code of the app can
+be phished, unlike a passkey: to allow only passkeys and backup codes, disable the app (`'totp': False`).
+
 - Members that must use two-factor authentication (`required_for`) are sent to the page to set up a method.
 - Backup codes alone don't count as method: they are removed with the last method.
 - While impersonating, the methods of the impersonated member can't be changed and are not asked for.
 
 ### Password reset
 
-- Accounts with a passkey and without backup codes get an email to contact the IT contact of juntagrico
-  (`CONTACTS['technical']`) instead of the reset link.
-  The page after the request looks the same for all addresses.
-- Accounts with a passkey and backup codes need a backup code to set the new password. They are then logged in and
-  can add a new passkey.
-- Accounts with an authenticator app reset their password as usual, the app is still needed to log in.
+The password reset of juntagrico stays as it is: it doesn't log in, and the second factor is still needed with the
+new password.
+
+### Backends that count as two factors
+
+A login with another backend can count as two factors on its own, e.g. a login with a provider that asks for two
+factors itself. Such a backend sets `is_2fa_equivalent`, and `MfaMiddleware` asks for no second factor after it:
+
+```python
+class ProviderBackend(BaseBackend):
+    is_2fa_equivalent = True  # the provider asked for two factors
+
+    def authenticate(self, request, **credentials):
+        ...
+```
+
+`django_otp.login()` is not needed (and not possible without a django-otp device of the account): the middleware reads
+the backend of the session. `PasskeyBackend` sets the flag too. The login counts as confirmation for changes of the
+login, like a second factor, for `confirmation_timeout` seconds. `required_for` still applies: as long as the account
+has a password, a method of juntagrico protects it.
 
 ## Managing the methods
 
@@ -164,8 +174,7 @@ A stolen session cookie must not be enough to change the login. So:
   confirmation of the last `confirmation_timeout` seconds (`/my/mfa/confirm/`): with a passkey or the authenticator app,
   or with the password for accounts without a method. Logging in counts as confirmation (backup codes only there).
 - **The last method**: if removing a method means that the password alone is used again, the member sets a new
-  password and sees a warning. Removing the last passkey while an authenticator app stays only shows a notice: the
-  password is accepted again, but only with the app.
+  password and sees a warning. While another method stays, the password stays too: it still needs the second factor.
   Members that must use two-factor authentication (`required_for`) can't remove their last method, only replace it:
   set up a new one first.
 - **Clean up**: backup codes are removed with the last method. Removing a method ends all other sessions of the account
@@ -200,8 +209,7 @@ django-otp makes every wrong code wait longer before the next try.
 project has it (in `INSTALLED_APPS`): wrong codes count as failed logins (signal `user_login_failed`), so django-axes
 locks the account like after wrong passwords, and the code page logs it out. Why a session was logged out (locked,
 or ended by another session) is shown on a page of its own (`/mfa/logged-out/`): the login page of juntagrico shows
-no messages, they would only appear after the next login. The password of an account with a passkey
-(without backup codes) is refused with `PermissionDenied`, which django-axes also counts as failed login.
+no messages, they would only appear after the next login.
 
 ## Security notes
 
@@ -215,6 +223,13 @@ no messages, they would only appear after the next login. The password of an acc
   admin, and could copy it. Only give these permissions to people who manage the logins.
 - URLs in juntagrico's `ALWAYS_ALLOWED_URLNAMES` are reachable before the second factor too: don't add pages
   with personal data there.
+- **Logins without a session** (e.g. HTTP Basic authentication for WebDAV or an API, with `authenticate()` on each
+  request) don't pass `MfaMiddleware`: the password alone is enough there. Use tokens or app passwords for them.
+  juntagrico and its admin only use sessions: this concerns views of the project or of other apps.
+- **Strong passwords** are not part of juntagrico-mfa: juntagrico has rules for them, also only for some roles
+  (`AUTH_PASSWORD_VALIDATORS` and `RequirePasswordChangeMiddleware`, see "Password Validation" in its documentation).
+  Use them too: accounts without a method only have their password, and with the authenticator app it is still one of
+  the two factors. The rules are checked at the login with the password, not with a passkey.
 - **Disabling a method** in `JUNTAGRICO_MFA` removes the protection of the accounts that use it, without notice.
 - The confirmation is stored in the session: it protects against a stolen session cookie only after
   `confirmation_timeout`. Keep it short.

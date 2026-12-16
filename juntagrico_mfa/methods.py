@@ -1,11 +1,13 @@
 """
 Which methods a member has set up, and what follows from that for the login.
 """
+from django.contrib.auth import get_user_model
+from django.db.models import Exists, OuterRef, Subquery
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from django_otp_webauthn.models import WebAuthnCredential
 
 from juntagrico_mfa import conf
-from juntagrico_mfa.models import BackupCodeDevice
+from juntagrico_mfa.models import BackupCode, BackupCodeDevice, SessionGeneration
 
 TOTP = 'totp'
 PASSKEY = 'passkey'
@@ -52,14 +54,9 @@ def has_method(user):
     return has_totp(user) or has_passkey(user)
 
 
-def password_replaced(user):
-    """Accounts with a passkey can not log in with only their password"""
-    return conf.get('passkey_replaces_password') and has_passkey(user)
-
-
 def requires_verification(user):
     """After the login with the password, the account must verify with a second factor"""
-    return has_totp(user) or has_backup_codes(user) or password_replaced(user)
+    return has_method(user) or has_backup_codes(user)
 
 
 def is_required(user):
@@ -74,7 +71,7 @@ def is_required(user):
     if required_for['permissions'] and user.get_all_permissions():
         return True
     groups = required_for['groups']
-    if groups and user.groups.filter(name__in=groups).exists():
+    if groups and (user.groups.all() if groups is True else user.groups.filter(name__in=groups)).exists():
         return True
     member = getattr(user, 'member', None)
     if member is None:
@@ -114,3 +111,26 @@ def remove_backup_codes_without_method(user):
     """Backup codes are the fallback of the other methods: remove them with the last method"""
     if not has_method(user):
         BackupCodeDevice.objects.filter(user=user).delete()
+
+
+class LoginState:
+    """
+    For MfaMiddleware on each request: the methods of an account and the generation of its sessions, in one query.
+    Like has_totp, has_passkey, has_backup_codes and sessions.current.
+    """
+
+    def __init__(self, user):
+        user_id = OuterRef('pk')
+        row = get_user_model().objects.filter(pk=user.pk).values(
+            generation=Subquery(SessionGeneration.objects.filter(user=user_id).values('generation')[:1]),
+            totp=Exists(TOTPDevice.objects.filter(user=user_id, confirmed=True)),
+            passkey=Exists(WebAuthnCredential.objects.filter(user=user_id, confirmed=True)),
+            backup_codes=Exists(BackupCode.objects.filter(device__user=user_id, device__confirmed=True)),
+        ).first() or {}
+        self.generation = row.get('generation') or 0
+        self.has_method = (enabled(TOTP) and row.get('totp', False)) or (enabled(PASSKEY) and row.get('passkey', False))
+        self.has_backup_codes = enabled(BACKUP_CODES) and row.get('backup_codes', False)
+
+    @property
+    def requires_verification(self):
+        return self.has_method or self.has_backup_codes

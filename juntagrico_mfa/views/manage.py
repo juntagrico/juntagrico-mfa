@@ -52,7 +52,6 @@ def overview(request):
         'backup_codes_remaining': backup_device.remaining if backup_device else None,
         'has_method': methods.has_method(user),
         'required': methods.is_required(user),
-        'passkey_replaces_password': conf.get('passkey_replaces_password'),
         'contact': Config.contacts('technical'),
         'impersonating': is_impersonating(request),
         'fresh': reauth.is_fresh(request),
@@ -196,9 +195,6 @@ def remove(request, method, devices, name):
         'name': name,
         'form': form,
         'no_method_left': methods.strong_methods_count(user) <= 1,
-        # the password is accepted again, together with the remaining method
-        'last_passkey': method == methods.PASSKEY and methods.passkeys(user).count() <= 1
-        and methods.password_replaced(user),
     })
 
 
@@ -239,7 +235,7 @@ def confirmed_backup_codes(request):
         'form': form,
         'remaining': device.remaining if device else None,
         'totp': methods.has_totp(request.user),
-        'password_replaced': methods.password_replaced(request.user),
+        'passkey': methods.has_passkey(request.user),
     })
 
 

@@ -74,6 +74,19 @@ class RequiredTests(MfaTestCase):
         self.assertSetupRequired(self.member2)
         self.assertNotRequired(self.member)
 
+    @required(groups=True)
+    def test_any_group(self):
+        # also a group without permissions, e.g. the one that may impersonate
+        self.member2.user.groups.add(Group.objects.create(name='impersonators'))
+        self.assertSetupRequired(self.member2)
+        self.assertNotRequired(self.member)
+
+    @required(permissions=True)
+    def test_group_without_permissions(self):
+        self.member2.user.user_permissions.clear()
+        self.member2.user.groups.add(Group.objects.create(name='impersonators'))
+        self.assertNotRequired(self.member2)
+
     @required(superusers=True)
     def test_setup_pages_allowed(self):
         response = self.assertGet(reverse('mfa'), member=self.admin)

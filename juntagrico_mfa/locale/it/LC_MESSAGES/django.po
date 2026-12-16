@@ -21,10 +21,6 @@ msgstr ""
 msgid "Zwei-Faktor-Anmeldung"
 msgstr "Autenticazione a due fattori"
 
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an."
-msgstr "Per il tuo account è configurata una passkey. Accedi con la passkey."
-
 msgid "Bitte warte einen Moment vor dem nächsten Versuch."
 msgstr "Attendi un momento prima del prossimo tentativo."
 
@@ -42,9 +38,6 @@ msgstr "Codice di backup"
 
 msgid "Zu viele falsche Versuche. Bitte versuche es später nochmals."
 msgstr "Troppi tentativi errati. Riprova più tardi."
-
-msgid "Dieser Backup-Code ist ungültig oder wurde schon verwendet."
-msgstr "Questo codice di backup non è valido o è già stato usato."
 
 msgid "Eine Authenticator-App wurde für dein Konto eingerichtet."
 msgstr "Per il tuo account è stata configurata un'app di autenticazione."
@@ -78,9 +71,6 @@ msgstr ""
 msgid "Die E-Mail-Adresse deines Kontos wurde geändert."
 msgstr "L'indirizzo e-mail del tuo account è stato modificato."
 
-msgid "Neues Passwort angefordert"
-msgstr "Nuova password richiesta"
-
 msgid "Änderung an deiner Anmeldung"
 msgstr "Modifica al tuo accesso"
 
@@ -104,17 +94,6 @@ msgstr "Generazioni di sessione"
 
 msgid "Bitte bestätige zuerst, dass du es bist."
 msgstr "Conferma prima che sei tu."
-
-msgid ""
-"Mit Passkey brauchst du dein Passwort nur noch zusammen mit einem Backup-"
-"Code, falls du keinen Zugriff mehr auf deine Passkeys hast."
-msgstr ""
-"Con una passkey, la password ti serve solo insieme a un codice di backup, "
-"nel caso tu non abbia più accesso alle tue passkey."
-
-msgid ""
-"Dein Passwort wird nicht mehr verwendet, solange du einen Passkey hast."
-msgstr "La tua password non viene più usata finché hai una passkey."
 
 msgid "Eingerichtet"
 msgstr "Configurato"
@@ -146,13 +125,6 @@ msgid ""
 msgstr ""
 "Insieme alla password, se non hai più accesso alle tue passkey. Dopo puoi "
 "configurare una nuova passkey."
-
-msgid ""
-"Beim Zurücksetzen des Passworts über den Link per E-Mail, falls du dein "
-"Passwort vergessen hast."
-msgstr ""
-"Quando reimposti la password tramite il link via e-mail, se hai dimenticato "
-"la password."
 
 msgid "Bei der Anmeldung nach deinem Passwort."
 msgstr "All'accesso, dopo la password."
@@ -266,11 +238,6 @@ msgid ""
 "dich an %(contact)s."
 msgstr ""
 "Accedi con la tua passkey. Se non hai più accesso, rivolgiti a %(contact)s."
-
-msgid ""
-"Falls du kein neues Passwort angefordert hast, kannst du dieses E-Mail "
-"ignorieren."
-msgstr "Se non hai richiesto una nuova password, puoi ignorare questa e-mail."
 
 #, python-format
 msgid "Zeitpunkt: %(time)s"
@@ -465,41 +432,6 @@ msgstr "Il tuo browser non supporta le passkey."
 msgid "Passkey hinzufügen"
 msgstr "Aggiungi passkey"
 
-msgid ""
-"Bitte gib dein neues Passwort zweimal ein, damit wir überprüfen können, ob "
-"es richtig eingetippt wurde."
-msgstr ""
-"Inserisci la nuova password due volte, così possiamo verificare che sia "
-"stata digitata correttamente."
-
-msgid ""
-"Für dein Konto ist ein Passkey eingerichtet. Gib zusätzlich einen deiner "
-"Backup-Codes ein. Danach bist du angemeldet und kannst einen neuen Passkey "
-"einrichten."
-msgstr ""
-"Per il tuo account è configurata una passkey. Inserisci anche uno dei tuoi "
-"codici di backup. Dopo avrai effettuato l'accesso e potrai configurare una "
-"nuova passkey."
-
-msgid "Neues Passwort:"
-msgstr "Nuova password:"
-
-msgid "Passwort wiederholen:"
-msgstr "Ripeti la password:"
-
-msgid "Backup-Code:"
-msgstr "Codice di backup:"
-
-msgid "Mein Passwort ändern"
-msgstr "Cambia la mia password"
-
-msgid ""
-"Der Link zum Zurücksetzen deines Passworts ist ungültig, wahrscheinlich weil"
-" er schon einmal benutzt wurde. Bitte setze dein Passwort erneut zurück."
-msgstr ""
-"Il link per reimpostare la password non è valido, probabilmente perché è già"
-" stato usato. Reimposta di nuovo la password."
-
 msgid "Authenticator-App entfernen"
 msgstr "Rimuovi l'app di autenticazione"
 
@@ -514,13 +446,6 @@ msgstr ""
 "Questo è il tuo ultimo metodo: dopo accederai di nuovo solo con la password "
 "e i tuoi codici di backup non saranno più validi. Il tuo account sarà quindi"
 " meno protetto."
-
-msgid ""
-"Das ist dein letzter Passkey: danach meldest du dich mit deinem Passwort und "
-"der Authenticator-App an."
-msgstr ""
-"Questa è la tua ultima passkey: dopo accederai con la password e l'app di "
-"autenticazione."
 
 msgid "Setze dazu ein neues Passwort."
 msgstr "Per farlo, imposta una nuova password."
@@ -659,13 +584,6 @@ msgstr "Questa passkey appartiene a un altro account."
 msgid "Bitte bestätige zuerst, dass du es bist: lade die Seite neu."
 msgstr "Conferma prima che sei tu: ricarica la pagina."
 
-msgid ""
-"Dein neues Passwort ist gesetzt. Richte jetzt einen neuen Passkey ein und "
-"lösche Passkeys, auf die du keinen Zugriff mehr hast."
-msgstr ""
-"La tua nuova password è impostata. Ora configura una nuova passkey ed "
-"elimina le passkey a cui non hai più accesso."
-
 #, python-brace-format
 msgid ""
 "Du hast dich mit einem Backup-Code angemeldet. Es bleibt noch {count} Code."
@@ -737,3 +655,14 @@ msgid "Die Zwei-Faktor-Anmeldung von {count} Konto ist zurückgesetzt."
 msgid_plural "Die Zwei-Faktor-Anmeldung von {count} Konten ist zurückgesetzt."
 msgstr[0] "L'autenticazione a due fattori di {count} account è reimpostata."
 msgstr[1] "L'autenticazione a due fattori di {count} account è reimpostata."
+
+#: juntagrico_mfa/templates/juntagrico_mfa/verify.html
+msgid "Bestätige die Anmeldung mit deinem Passkey."
+msgstr "Conferma l'accesso con la tua passkey."
+
+msgid ""
+"Für die Anmeldung braucht es zwingend einen Code aus der Authenticator-App, "
+"einen Backup-Code oder einen Passkey (falls eingerichtet)."
+msgstr ""
+"Per accedere serve obbligatoriamente un codice dell'app di autenticazione, un "
+"codice di backup o una passkey (se configurata)."
