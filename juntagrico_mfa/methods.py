@@ -71,7 +71,7 @@ def is_required(user):
     if required_for['permissions'] and user.get_all_permissions():
         return True
     groups = required_for['groups']
-    if groups and user.groups.filter(name__in=groups).exists():
+    if groups and (user.groups.all() if groups is True else user.groups.filter(name__in=groups)).exists():
         return True
     member = getattr(user, 'member', None)
     if member is None:

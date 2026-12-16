@@ -15,7 +15,7 @@ DEFAULTS = {
         'superusers': False,
         'staff': False,
         'permissions': False,  # members with any permission, directly or by a group
-        'groups': [],  # names of groups
+        'groups': [],  # names of groups, or True: members of any group, also of groups without permissions
         'area_coordinators': False,  # coordinators of activity areas that can see the members
         'depot_coordinators': False,  # coordinators of depots that can see the members
     },
