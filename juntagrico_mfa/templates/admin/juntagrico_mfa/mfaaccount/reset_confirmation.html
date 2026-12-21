@@ -1,0 +1,27 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+{% block content %}
+    <p>
+        {% blocktrans trimmed %}
+            Alle Passkeys, die Authenticator-App und die Backup-Codes dieser Konten werden entfernt und alle ihre
+            Sitzungen beendet. Sie melden sich danach wieder mit dem Passwort an und bekommen eine E-Mail.
+            Ist die Zwei-Faktor-Anmeldung für sie vorgeschrieben, richten sie bei der nächsten Anmeldung eine neue
+            Methode ein.
+        {% endblocktrans %}
+    </p>
+    <ul>
+        {% for account in accounts %}
+            <li>{% if account.member %}{{ account.member.first_name }} {{ account.member.last_name }} ({{ account.member.email }}){% else %}{{ account.username }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+    <form method="post">
+        {% csrf_token %}
+        {% for account in accounts %}
+            <input type="hidden" name="{{ action_checkbox_name }}" value="{{ account.pk }}">
+        {% endfor %}
+        <input type="hidden" name="action" value="reset">
+        <input type="hidden" name="post" value="yes">
+        <input type="submit" value="{% trans 'Zurücksetzen' %}">
+        <a href="{% url opts|admin_urlname:'changelist' %}" class="button cancel-link">{% trans "Abbrechen" %}</a>
+    </form>
+{% endblock %}

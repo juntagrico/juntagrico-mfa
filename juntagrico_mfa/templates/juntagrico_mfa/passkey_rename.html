@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}
+    <h3>{% trans "Passkey umbenennen" %}</h3>
+{% endblock %}
+{% block content %}
+    <div class="row mb-4 mfa-passkey-rename">
+        <div class="col-md-9">
+            <p>{% trans "Gib dem Passkey einen Namen, an dem du ihn wiedererkennst, z.B. das Gerät." %}</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group row">
+                    <label class="control-label col-md-3" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                    <div class="controls col-md-6">
+                        {{ form.name }}
+                        {% for error in form.name.errors %}
+                            <div class="text-danger mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">{% trans "Speichern" %}</button>
+                <a href="{% url 'mfa' %}" class="btn">{% trans "Abbrechen" %}</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

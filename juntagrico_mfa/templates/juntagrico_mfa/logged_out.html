@@ -1,0 +1,9 @@
+{% extends "no_menu_base.html" %}
+{% load i18n %}
+{% block allcontent %}
+    {# the login page of juntagrico shows no messages: they would appear after the next login #}
+    <div class="offset-md-2 col-md-8 mfa-logged-out">
+        <div class="alert alert-{{ level }}">{{ message }}</div>
+        <a href="{% url 'login' %}" class="btn btn-primary">{% trans "Zur Anmeldung" %}</a>
+    </div>
+{% endblock %}

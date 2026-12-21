@@ -1,0 +1,85 @@
+name: juntagrico-ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main, 'releases/**' ]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Ruff lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Ruff check
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: check --preview
+
+  check-dependencies:
+    name: Dependency Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          pip install -e . deptry
+      - name: Run deptry
+        run: deptry . --github-output
+
+  tests:
+    name: Tests (${{ matrix.python-version }}${{ matrix.axes == '0' && ', without django-axes' || '' }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      JUNTAGRICO_MFA_DATABASE: test.db
+      JUNTAGRICO_MFA_AXES: ${{ matrix.axes }}
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+        axes: ['1']
+        include:
+          # django-axes is optional: used if the project has it
+          - python-version: '3.14'
+            axes: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          pip install -e . coverage
+          if [ "$JUNTAGRICO_MFA_AXES" != "0" ]; then pip install "django-axes>=8"; fi
+      - name: Migrations are complete
+        run: python manage.py makemigrations --check --dry-run juntagrico_mfa
+      - name: Run tests
+        run: |
+          echo "::remove-matcher owner=python::"
+          coverage run manage.py test juntagrico_mfa
+      - name: Coverage
+        if: ${{ matrix.python-version == '3.11' && matrix.axes == '1' }}
+        run: |
+          coverage report
+          coverage lcov -o coverage.lcov
+      - uses: qltysh/qlty-action/coverage@v2
+        if: ${{ matrix.python-version == '3.11' && matrix.axes == '1' }}
+        continue-on-error: true
+        with:
+          oidc: true
+          files: coverage.lcov

@@ -1,0 +1,6 @@
+-e .
+# not a dependency of juntagrico-mfa: used if the project has it. For the tests
+django-axes>=8
+coverage>=7.13.1
+deptry>=0.23
+ruff>=0.14.11

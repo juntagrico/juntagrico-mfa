@@ -1,0 +1,9 @@
+{% extends "home.html" %}
+{% load juntagrico_mfa %}
+{% block messages %}
+    {{ block.super }}
+    {% show_mfa_invitation as b_invitation %}
+    {% if b_invitation %}
+        {% include "juntagrico_mfa/invitation.html" %}
+    {% endif %}
+{% endblock %}
